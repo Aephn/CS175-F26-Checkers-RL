@@ -107,5 +107,5 @@ remain outside the engine.
 
 Tests will cover the published examples plus immutability, stable ordering,
 invalid agent moves, callback isolation, history boundaries, and record shape.
-Perft depths 1-4 and randomized OpenSpiel comparisons will be recorded only
-after confirming the external implementation uses the same rules variant.
+Perft depths 1-4 are Phase 3 regression tests. Randomized OpenSpiel comparison
+is deferred to Phase 3.5 and is not an engine dependency.
