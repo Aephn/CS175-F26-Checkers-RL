@@ -18,6 +18,9 @@ signatures from the project prompt remain unchanged.
 dtype `np.int8`. It encodes the board only; an RL state must pair it with the
 current `player`.
 
+`format_board(board)` returns an ASCII rendering for logs and debugging. It has
+no effect on the engine state or learning representation.
+
 ## 2. Moves
 
 A move is the complete path `(start, landing, ...)`.
