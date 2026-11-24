@@ -104,6 +104,12 @@ python3 -m unittest tests.test_perft -v
 ```
 
 Start-position perft regression counts are `7`, `49`, `302`, and `1469` for
-depths 1 through 4. OpenSpiel comparison is deferred to optional Phase 3.5 and
-is not a dependency.
+depths 1 through 4.
+
+The optional Phase 3.5 comparison requires the development-only `open_spiel`
+package and does not affect runtime dependencies:
+
+```bash
+python3 tools/crosscheck_openspiel.py --games 100 --seed 0
+```
 

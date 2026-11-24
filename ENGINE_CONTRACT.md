@@ -110,4 +110,6 @@ remain outside the engine.
 Tests cover the published examples plus immutability, stable ordering, invalid
 agent moves, callback isolation, history boundaries, record replay, and all 156
 openings. Perft depths 1-4 are Phase 3 regression tests. Randomized OpenSpiel
-comparison is deferred to Phase 3.5 and is not an engine dependency.
+comparison is an optional Phase 3.5 validation script and is not an engine
+dependency. It compares move generation and resulting boards, not the projects'
+different draw rules.
