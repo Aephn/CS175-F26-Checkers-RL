@@ -49,7 +49,7 @@ parameter, so it detects decisive terminal nodes but not repetition or move-cloc
 draws. Calling it with `depth < 1` or a position with no legal move raises
 `ValueError`.
 
-A simple Black-relative material evaluator will live in `search.py` for tests;
+A simple Black-relative `material_evaluate` is provided in `search.py` for tests;
 the engine never imports learning code.
 
 ## 4. History and results
@@ -76,6 +76,7 @@ to move; the result is `+1`, `-1`, `0`, or `None`.
 ## 5. Openings and game records
 
 - An opening is exactly three legal plies: Black, White, Black.
+- `openings.py` contains all 156 official ACF three-move openings.
 - `random_opening(rng)` uses only the supplied RNG and returns a copy.
 - `apply_opening` validates and applies those three plies without mutation.
 - `opening=None` means start normally with Black to move.
@@ -88,8 +89,9 @@ never calls an agent in a terminal state. Its result has:
 - `moves`: every move in chronological order;
 - `boards`: the initial board followed by one snapshot after every move.
 
-Thus `len(boards) == plies + 1` and `len(moves) == plies`. `max_plies` is an
-additional game limit; the rules layer still enforces the absolute 200-ply cap.
+Thus `len(boards) == plies + 1` and `len(moves) == plies`. `max_plies` is a
+non-negative additional game limit; the rules layer still enforces the absolute
+200-ply cap. If an opening is supplied, `max_plies` must be at least three.
 
 ## 6. Module boundaries
 
@@ -105,7 +107,7 @@ remain outside the engine.
 
 ## 7. Acceptance gates
 
-Tests will cover the published examples plus immutability, stable ordering,
-invalid agent moves, callback isolation, history boundaries, and record shape.
-Perft depths 1-4 are Phase 3 regression tests. Randomized OpenSpiel comparison
-is deferred to Phase 3.5 and is not an engine dependency.
+Tests cover the published examples plus immutability, stable ordering, invalid
+agent moves, callback isolation, history boundaries, record replay, and all 156
+openings. Perft depths 1-4 are Phase 3 regression tests. Randomized OpenSpiel
+comparison is deferred to Phase 3.5 and is not an engine dependency.
