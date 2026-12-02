@@ -1,4 +1,14 @@
-"""Self-play training loop for the TD(lambda) agent."""
+"""Self-play training driver for the TD(lambda) agent.
+
+Creates a shared live ``TDAgent`` for both seats, plays games from the initial
+board via ``play_game``, applies the terminal TD update after each game, and
+saves checkpoints at configured milestones plus the final episode.
+
+This is the orchestration layer: it wires config, value init, the agent, the
+engine game loop, and checkpoint I/O. It does not implement features, TD math,
+or search itself. Also exposes a CLI entry point (``td-lambda-train`` /
+``python -m rl_agents.td.train``).
+"""
 
 from __future__ import annotations
 
@@ -8,26 +18,26 @@ from pathlib import Path
 import numpy as np
 from checkers.game import play_game
 
-from rl_agent.td.agent import TDAgent
-from rl_agent.td.checkpoints import save_checkpoint
-from rl_agent.td.config import TrainConfig
-from rl_agent.td.linear_value import LinearValue
+from rl_agents.td.agent import TDAgent
+from rl_agents.td.checkpoints import save_checkpoint, build_checkpoint_path
+from rl_agents.td.train_config import TrainConfig
+from rl_agents.td.linear_value import LinearValueFunction
 
 
-def _checkpoint_path(root: Path, episode: int) -> Path:
-    return root / f"episode_{episode}"
+def train_self_play(config: TrainConfig | None = None) -> LinearValueFunction:
+    """Run self-play and return the trained value function.
 
-
-def train_self_play(config: TrainConfig | None = None) -> LinearValue:
-    """Run self-play for ``config.episode_cap`` episodes and save milestones."""
+    config: hyperparameters for this run. ``None`` uses ``TrainConfig()``.
+    A checkpoint is written at each milestone and after the final episode.
+    """
     cfg = config if config is not None else TrainConfig()
     if cfg.max_plies < 1:
         raise ValueError("max_plies must be at least 1 for training")
 
     rng = np.random.default_rng(cfg.seed)
-    value = LinearValue.random(rng, scale=cfg.weight_init_scale)
+    value_func = LinearValueFunction.random(rng, scale=cfg.weight_init_scale)
     agent = TDAgent(
-        value,
+        value_func,
         depth=cfg.depth,
         learning=True,
         alpha=cfg.alpha,
@@ -60,8 +70,8 @@ def train_self_play(config: TrainConfig | None = None) -> LinearValue:
         should_save = episode in milestone_set or episode == cfg.episode_cap
         if should_save and episode not in saved_episodes:
             save_checkpoint(
-                _checkpoint_path(cfg.checkpoint_dir, episode),
-                value=value,
+                build_checkpoint_path(cfg.checkpoint_dir, episode),
+                value_func=value_func,
                 episode=episode,
                 depth=cfg.depth,
                 alpha=cfg.alpha,
@@ -72,20 +82,25 @@ def train_self_play(config: TrainConfig | None = None) -> LinearValue:
             saved_episodes.add(episode)
             print(
                 f"episode={episode} winner={winner} "
-                f"||w||={float(np.linalg.norm(value.w)):.6f} saved",
+                f"||w||={float(np.linalg.norm(value_func.w)):.6f} saved",
                 flush=True,
             )
         elif episode % 100 == 0:
             print(
                 f"episode={episode} winner={winner} "
-                f"||w||={float(np.linalg.norm(value.w)):.6f}",
+                f"||w||={float(np.linalg.norm(value_func.w)):.6f}",
                 flush=True,
             )
 
-    return value
+    return value_func
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Parse CLI overrides and start a self-play run.
+
+    argv: arguments to parse, excluding the program name. ``None`` reads the
+    process command line.
+    """
     parser = argparse.ArgumentParser(description="Train TD(lambda) Checkers self-play")
     parser.add_argument("--episodes", type=int, default=TrainConfig.episode_cap)
     parser.add_argument("--depth", type=int, default=TrainConfig.depth)
@@ -96,7 +111,9 @@ def main(argv: list[str] | None = None) -> None:
         default=TrainConfig().checkpoint_dir,
     )
     parser.add_argument("--alpha", type=float, default=TrainConfig.alpha)
-    parser.add_argument("--lambda", dest="lambda_", type=float, default=TrainConfig.lambda_)
+    parser.add_argument(
+        "--lambda", dest="lambda_", type=float, default=TrainConfig.lambda_
+    )
     parser.add_argument("--gamma", type=float, default=TrainConfig.gamma)
     args = parser.parse_args(argv)
 

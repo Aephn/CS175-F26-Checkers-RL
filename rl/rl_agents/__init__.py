@@ -1,12 +1,18 @@
-"""Checkers RL agents package."""
+"""Top-level package for Checkers reinforcement-learning agents.
 
-from rl_agent.agent import Agent
-from rl_agent.td import LinearValue, TDAgent, TrainConfig, train_self_play
+Exports the shared ``Agent`` protocol plus the current TD(lambda) entry points
+for convenience. Architecture-specific code lives in subpackages such as
+``rl_agents.td`` (and later ``rl_agents.dqn``). Learning stays outside the
+``checkers`` engine package.
+"""
+
+from rl_agents.agent import Agent
+from rl_agents.td import LinearValueFunction, TDAgent, TrainConfig, train_self_play
 
 __all__ = [
     "Agent",
     "TDAgent",
     "TrainConfig",
-    "LinearValue",
+    "LinearValueFunction",
     "train_self_play",
 ]
