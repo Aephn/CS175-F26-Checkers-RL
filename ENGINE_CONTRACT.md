@@ -102,6 +102,8 @@ non-negative additional game limit; the rules layer still enforces the absolute
 - `search.py`: deterministic alpha-beta and test evaluator.
 - `game.py`: agent loop, snapshots, limits, and result records.
 - `visualize.py`: optional SVG snapshots and self-contained HTML replays.
+- `evaluation.py`: paired-opening gauntlets using fresh agent factories.
+- `openspiel.py`: optional random and MCTS opponents for evaluation only.
 
 Learning, training, feature extraction, evaluation plots, and RL policy logic
 remain outside the engine.
@@ -117,3 +119,8 @@ different draw rules.
 
 Visualization is also dependency-free and consumes ordinary `play_game` records;
 it does not change board, move, search, or learning interfaces.
+
+OpenSpiel remains an optional evaluation dependency. Its adapter converts
+segmented jump actions into complete engine moves and does not alter the engine
+or RL contracts. Gauntlet summaries separately count OpenSpiel's earlier
+40-captureless-ply boundary as `adjudicated_draws`.
