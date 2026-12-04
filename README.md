@@ -79,6 +79,7 @@ move = alpha_beta(board, player, depth=4, evaluate=material_evaluate)
 - `checkers.openings`: the official 156 three-move openings
 - `checkers.search`: deterministic alpha-beta and material evaluation
 - `checkers.game`: agent loop and complete game records
+- `checkers.visualize`: standalone SVG snapshots and interactive HTML replays
 
 `play_game` returns:
 
@@ -101,6 +102,7 @@ python3 -m unittest tests.test_rules -v
 python3 -m unittest tests.test_search -v
 python3 -m unittest tests.test_game -v
 python3 -m unittest tests.test_perft -v
+python3 -m unittest tests.test_visualize -v
 ```
 
 Start-position perft regression counts are `7`, `49`, `302`, and `1469` for
@@ -112,4 +114,25 @@ package and does not affect runtime dependencies:
 ```bash
 python3 tools/crosscheck_openspiel.py --games 100 --seed 0
 ```
+
+## Play and record a demo
+
+Play in the terminal as Black against depth-2 search:
+
+```bash
+python3 tools/demo_board.py --black human --white search --depth 2
+```
+
+Generate a deterministic, headless engine-vs-engine replay plus an SVG slide
+snapshot:
+
+```bash
+python3 tools/demo_board.py --opening random --seed 7 \
+  --record artifacts/checkers-demo.html \
+  --snapshot artifacts/checkers-final.svg
+```
+
+The HTML file is self-contained and supports play/pause, stepping, scrubbing,
+speeds from 0.5× to 5×, board flipping, and `?autoplay=1` for recording a
+presentation.
 

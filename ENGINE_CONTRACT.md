@@ -101,6 +101,7 @@ non-negative additional game limit; the rules layer still enforces the absolute
 - `openings.py`: verified opening data and application.
 - `search.py`: deterministic alpha-beta and test evaluator.
 - `game.py`: agent loop, snapshots, limits, and result records.
+- `visualize.py`: optional SVG snapshots and self-contained HTML replays.
 
 Learning, training, feature extraction, evaluation plots, and RL policy logic
 remain outside the engine.
@@ -113,3 +114,6 @@ openings. Perft depths 1-4 are Phase 3 regression tests. Randomized OpenSpiel
 comparison is an optional Phase 3.5 validation script and is not an engine
 dependency. It compares move generation and resulting boards, not the projects'
 different draw rules.
+
+Visualization is also dependency-free and consumes ordinary `play_game` records;
+it does not change board, move, search, or learning interfaces.
