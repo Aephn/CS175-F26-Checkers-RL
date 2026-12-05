@@ -79,6 +79,9 @@ move = alpha_beta(board, player, depth=4, evaluate=material_evaluate)
 - `checkers.openings`: the official 156 three-move openings
 - `checkers.search`: deterministic alpha-beta and material evaluation
 - `checkers.game`: agent loop and complete game records
+- `checkers.visualize`: standalone SVG snapshots and interactive HTML replays
+- `checkers.evaluation`: paired-opening evaluation for any agent factories
+- `checkers.openspiel`: optional random and MCTS evaluation opponents
 
 `play_game` returns:
 
@@ -101,6 +104,7 @@ python3 -m unittest tests.test_rules -v
 python3 -m unittest tests.test_search -v
 python3 -m unittest tests.test_game -v
 python3 -m unittest tests.test_perft -v
+python3 -m unittest tests.test_visualize -v
 ```
 
 Start-position perft regression counts are `7`, `49`, `302`, and `1469` for
@@ -112,4 +116,52 @@ package and does not affect runtime dependencies:
 ```bash
 python3 tools/crosscheck_openspiel.py --games 100 --seed 0
 ```
+
+Evaluate the built-in alpha-beta baseline against OpenSpiel. Each selected
+opening is played twice with colors swapped:
+
+```bash
+python3 -m pip install open_spiel
+python3 tools/evaluate_openspiel.py --bot mcts --simulations 500 \
+  --openings 156 --json artifacts/openspiel-results.json
+```
+
+RL code can pass a fresh candidate agent for each game to
+`checkers.evaluation.paired_opening_gauntlet`; this keeps evaluation state out
+of the normal `play_game` contract. OpenSpiel declares a draw after 40
+captureless plies, while this engine uses 80; those early external draws are
+reported separately as `adjudicated_draws` in the summary.
+
+```python
+from checkers.evaluation import paired_opening_gauntlet
+from checkers.openings import OPENINGS
+from checkers.openspiel import OpenSpielAgent
+
+summary = paired_opening_gauntlet(
+    lambda game_index: make_rl_agent(),
+    lambda game_index: OpenSpielAgent("mcts", seed=game_index),
+    OPENINGS,
+)
+```
+
+## Play and record a demo
+
+Play in the terminal as Black against depth-2 search:
+
+```bash
+python3 tools/demo_board.py --black human --white search --depth 2
+```
+
+Generate a deterministic, headless engine-vs-engine replay plus an SVG slide
+snapshot:
+
+```bash
+python3 tools/demo_board.py --opening random --seed 7 \
+  --record artifacts/checkers-demo.html \
+  --snapshot artifacts/checkers-final.svg
+```
+
+The HTML file is self-contained and supports play/pause, stepping, scrubbing,
+speeds from 0.5× to 5×, board flipping, and `?autoplay=1` for recording a
+presentation.
 
