@@ -16,8 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from rl_agents.td.features import FEATURE_DIM
-from rl_agents.td.linear_value import LinearValueFunction
+from rl_agents.td.model import FEATURE_DIM, LinearValueFunction
 
 
 class TDLambdaUpdater:

@@ -1,12 +1,12 @@
 """Self-play training driver for the TD(lambda) agent.
 
-Creates a shared live ``TDAgent`` for both seats, plays games from the initial
-board via ``play_game``, applies the terminal TD update after each game, and
-saves checkpoints at configured milestones plus the final episode.
+Creates a shared live ``TDAgent`` for both seats and hands it to the shared
+``run_self_play`` loop, which plays games from the initial board via
+``play_game``, applies the terminal TD update after each game, and saves
+checkpoints at configured milestones plus the final episode.
 
-This is the orchestration layer: it wires config, value init, the agent, the
-engine game loop, and checkpoint I/O. It does not implement features, TD math,
-or search itself. Also exposes a CLI entry point (``td-lambda-train`` /
+This is the orchestration layer: it wires config, value init, the agent, and
+checkpoint I/O. It does not implement features, TD math, or search itself. Also exposes a CLI entry point (``td-lambda-train`` /
 ``python -m rl_agents.td.train``).
 """
 
@@ -16,12 +16,11 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from checkers.game import play_game
 
+from rl_agents.shared.self_play import run_self_play
 from rl_agents.td.agent import TDAgent
-from rl_agents.td.checkpoints import save_checkpoint, build_checkpoint_path
-from rl_agents.td.train_config import TrainConfig
-from rl_agents.td.linear_value import LinearValueFunction
+from rl_agents.td.model import LinearValueFunction, save_checkpoint
+from rl_agents.td.train_config import TrainConfig, WR_PCT_CALC_GAMES
 
 
 def train_self_play(config: TrainConfig | None = None) -> LinearValueFunction:
@@ -43,55 +42,26 @@ def train_self_play(config: TrainConfig | None = None) -> LinearValueFunction:
         alpha=cfg.alpha,
         lambda_=cfg.lambda_,
         gamma=cfg.gamma,
+        epsilon=cfg.epsilon,
+        rng=rng,
     )
 
-    milestone_set = {m for m in cfg.milestones if m <= cfg.episode_cap}
-    cfg.checkpoint_dir.mkdir(parents=True, exist_ok=True)
-    saved_episodes: set[int] = set()
+    def save(path: Path, episode: int) -> None:
+        save_checkpoint(
+            path,
+            value_func=value_func,
+            episode=episode,
+            depth=cfg.depth,
+            alpha=cfg.alpha,
+            lambda_=cfg.lambda_,
+            gamma=cfg.gamma,
+            seed=cfg.seed,
+        )
 
-    for episode in range(1, cfg.episode_cap + 1):
-        agent.reset_episode_state()
-        try:
-            result = play_game(
-                agent,
-                agent,
-                opening=None,
-                max_plies=cfg.max_plies,
-            )
-        except Exception:
-            agent.reset_episode_state()
-            raise
+    def describe(_result: dict[str, object]) -> str:
+        return f"||w||={float(np.linalg.norm(value_func.w)):.6f}"
 
-        winner = result["winner"]
-        if type(winner) is not int:
-            raise RuntimeError("play_game winner must be an int")
-        agent.finish_episode(float(winner))
-
-        should_save = episode in milestone_set or episode == cfg.episode_cap
-        if should_save and episode not in saved_episodes:
-            save_checkpoint(
-                build_checkpoint_path(cfg.checkpoint_dir, episode),
-                value_func=value_func,
-                episode=episode,
-                depth=cfg.depth,
-                alpha=cfg.alpha,
-                lambda_=cfg.lambda_,
-                gamma=cfg.gamma,
-                seed=cfg.seed,
-            )
-            saved_episodes.add(episode)
-            print(
-                f"episode={episode} winner={winner} "
-                f"||w||={float(np.linalg.norm(value_func.w)):.6f} saved",
-                flush=True,
-            )
-        elif episode % 100 == 0:
-            print(
-                f"episode={episode} winner={winner} "
-                f"||w||={float(np.linalg.norm(value_func.w)):.6f}",
-                flush=True,
-            )
-
+    run_self_play(agent, cfg, save=save, describe=describe)
     return value_func
 
 
@@ -115,6 +85,7 @@ def main(argv: list[str] | None = None) -> None:
         "--lambda", dest="lambda_", type=float, default=TrainConfig.lambda_
     )
     parser.add_argument("--gamma", type=float, default=TrainConfig.gamma)
+    parser.add_argument("--epsilon", type=float, default=TrainConfig.epsilon)
     args = parser.parse_args(argv)
 
     config = TrainConfig(
@@ -125,6 +96,7 @@ def main(argv: list[str] | None = None) -> None:
         alpha=args.alpha,
         lambda_=args.lambda_,
         gamma=args.gamma,
+        epsilon=args.epsilon,
     )
     train_self_play(config)
 

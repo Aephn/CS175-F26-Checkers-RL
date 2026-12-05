@@ -12,9 +12,13 @@ dependencies = [
     "numpy>=1.24",
 ]
 
+[project.optional-dependencies]
+dqn = ["torch>=2.0"]
+
 [project.scripts]
-td-lambda-train = "rl_agent.td.train:main"
+td-lambda-train = "rl_agents.td.train:main"
+dqn-train = "rl_agents.dqn.train:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["rl_agent*"]
+include = ["rl_agents*"]

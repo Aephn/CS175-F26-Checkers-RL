@@ -25,3 +25,20 @@ class Agent(Protocol):
 
     def __call__(self, board: list[int], player: int) -> Move:
         ...
+
+
+class LearningAgent(Agent, Protocol):
+    """An ``Agent`` that learns online while ``play_game`` runs a self-play game.
+
+    ``rl_agents.shared.self_play.run_self_play`` drives any implementation:
+    ``reset_episode_state`` before each game, then ``finish_episode`` with the
+    engine result once ``play_game`` returns.
+    """
+
+    def reset_episode_state(self) -> None:
+        """Drop per-game state so the previous game cannot leak into the next."""
+        ...
+
+    def finish_episode(self, winner: int, /) -> None:
+        """Close the game: ``1`` Black win, ``-1`` White win, ``0`` draw."""
+        ...

@@ -14,12 +14,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from checkers.moves import Move
+import numpy as np
+from checkers.moves import Move, legal_moves
 from checkers.search import alpha_beta
 
-from rl_agents.td.checkpoints import load_checkpoint
 from rl_agents.td.learner import TDLambdaUpdater
-from rl_agents.td.linear_value import LinearValueFunction
+from rl_agents.td.model import LinearValueFunction, load_checkpoint
 from rl_agents.td.train_config import ALPHA, LAMBDA_, GAMMA
 
 
@@ -39,6 +39,8 @@ class TDAgent:
         alpha: float = ALPHA,
         lambda_: float = LAMBDA_,
         gamma: float = GAMMA,
+        epsilon: float = 0.0,
+        rng: np.random.Generator | None = None,
     ) -> None:
         """Build an agent that searches with ``value_func`` and optionally learns.
 
@@ -48,22 +50,28 @@ class TDAgent:
         alpha: TD step size. Defaults to ``ALPHA`` in the training config.
         lambda_: eligibility-trace decay. Defaults to ``LAMBDA_``.
         gamma: discount on the next state's value. Defaults to ``GAMMA``.
+        epsilon: probability in [0, 1] of playing a uniformly random legal move
+            instead of the search move. ``0`` (default) is fully greedy, which is
+            what evaluation and frozen play should use.
+        rng: generator for exploration draws. ``None`` creates an unseeded one.
         """
         if type(depth) is not int or depth < 1:
             raise ValueError("depth must be a positive integer")
+        if not 0.0 <= epsilon <= 1.0:
+            raise ValueError("epsilon must be in [0, 1]")
 
         self.value_func = value_func
         self.depth = depth
+        self.epsilon = float(epsilon)
+        self._rng = rng if rng is not None else np.random.default_rng()
         self.learning = bool(learning)
-        self._updater: TDLambdaUpdater | None
+        self._updater: TDLambdaUpdater | None = None
         self._prev_phi = None
 
         if self.learning:
             self._updater = TDLambdaUpdater(
                 value_func, alpha=alpha, lambda_=lambda_, gamma=gamma
             )
-        else:
-            self._updater = None
 
     @classmethod
     def from_checkpoint(
@@ -75,6 +83,8 @@ class TDAgent:
         alpha: float | None = None,
         lambda_: float | None = None,
         gamma: float | None = None,
+        epsilon: float = 0.0,
+        rng: np.random.Generator | None = None,
     ) -> TDAgent:
         """Load weights from a checkpoint and return an agent.
 
@@ -84,6 +94,8 @@ class TDAgent:
         alpha: TD step size.
         lambda_: eligibility-trace decay.
         gamma: discount on the next state's value.
+        epsilon: random-move probability. Defaults to 0 (greedy).
+        rng: generator for exploration draws.
         """
         value_func, meta = load_checkpoint(directory)
 
@@ -107,6 +119,8 @@ class TDAgent:
             alpha=resolved_alpha,
             lambda_=resolved_lambda,
             gamma=resolved_gamma,
+            epsilon=epsilon,
+            rng=rng,
         )
 
     def __call__(self, board: list[int], player: int) -> Move:
@@ -125,6 +139,11 @@ class TDAgent:
                 v_sp = self.value_func(board)
                 self._updater.step(phi_s=self._prev_phi, v_s=v_s, v_sp=v_sp, reward=0.0)
             self._prev_phi = self.value_func.features(board)
+
+        if self.epsilon > 0.0 and self._rng.random() < self.epsilon:
+            moves = legal_moves(board, player)
+            if moves:
+                return moves[int(self._rng.integers(len(moves)))]
 
         return alpha_beta(board, player, self.depth, evaluate=self.value_func.evaluate)
 
