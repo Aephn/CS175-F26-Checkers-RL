@@ -23,16 +23,19 @@ class RavenProtocolError(RuntimeError):
     """Raised when the Raven worker fails or returns malformed data."""
 
 
+def _default_raven_path() -> Path:
+    return Path(__file__).resolve().parents[1] / "external" / "raven-checkers"
+
+
 def _resolve_raven_path(path: str | Path | None) -> Path:
-    value = path if path is not None else os.environ.get("RAVEN_CHECKERS_PATH")
-    if not value:
-        raise RavenUnavailableError(
-            "Raven is optional. Pass raven_path or set RAVEN_CHECKERS_PATH."
-        )
+    value = path or os.environ.get("RAVEN_CHECKERS_PATH") or _default_raven_path()
     root = Path(value).expanduser().resolve()
     required = (root / "game" / "checkers.py", root / "ai" / "games.py")
     if not root.is_dir() or not all(file.is_file() for file in required):
-        raise RavenUnavailableError(f"not a Raven Checkers checkout: {root}")
+        raise RavenUnavailableError(
+            f"Raven checkout is unavailable at {root}. Run: "
+            "git submodule update --init --recursive"
+        )
     return root
 
 

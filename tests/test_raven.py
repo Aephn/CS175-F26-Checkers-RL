@@ -11,7 +11,10 @@ from checkers.moves import legal_moves
 from checkers.openings import OPENINGS
 from checkers.raven import RavenAgent, RavenProtocolError, RavenUnavailableError
 
+DEFAULT_RAVEN_PATH = Path(__file__).resolve().parents[1] / "external" / "raven-checkers"
 RAVEN_PATH = os.environ.get("RAVEN_CHECKERS_PATH")
+if RAVEN_PATH is None and (DEFAULT_RAVEN_PATH / "game" / "checkers.py").is_file():
+    RAVEN_PATH = str(DEFAULT_RAVEN_PATH)
 
 
 def first_legal(board, player):
@@ -53,8 +56,11 @@ class RavenTests(unittest.TestCase):
 
     def test_missing_checkout_has_install_guidance(self):
         with patch.dict(os.environ, {}, clear=True):
-            with self.assertRaisesRegex(RavenUnavailableError, "RAVEN_CHECKERS_PATH"):
-                RavenAgent()
+            with patch(
+                "checkers.raven._default_raven_path", return_value=Path("/missing")
+            ):
+                with self.assertRaisesRegex(RavenUnavailableError, "git submodule"):
+                    RavenAgent()
 
     def test_adapter_accepts_a_legal_worker_move(self):
         with patch("checkers.raven._resolve_raven_path", return_value=Path("/raven")):
@@ -70,7 +76,7 @@ class RavenTests(unittest.TestCase):
                     with self.assertRaisesRegex(RavenProtocolError, "illegal"):
                         agent(initial_board(), BLACK)
 
-    @unittest.skipUnless(RAVEN_PATH, "RAVEN_CHECKERS_PATH is not set")
+    @unittest.skipUnless(RAVEN_PATH, "Raven submodule is not initialized")
     def test_live_raven_plays_both_colors_after_an_opening(self):
         opening = list(OPENINGS[0])
         as_white = play_game(

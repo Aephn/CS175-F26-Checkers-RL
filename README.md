@@ -149,14 +149,15 @@ summary = paired_opening_gauntlet(
 
 ### Raven opponent
 
-Raven is also optional. Pin the tested checkout, then cross-check its rules:
+Raven is pinned as a Git submodule. Initialize it, then cross-check its rules:
 
 ```bash
-git clone https://github.com/bcorfman/raven-checkers external/raven-checkers
-git -C external/raven-checkers checkout 92d5dbe27144ca7603fa5d3a3880df9186f39a1c
-export RAVEN_CHECKERS_PATH="$PWD/external/raven-checkers"
+git submodule update --init --recursive
 python3 tools/crosscheck_raven.py --games 100 --seed 0
 ```
+
+New clones can use `git clone --recurse-submodules ...` instead. Set
+`RAVEN_CHECKERS_PATH` only to override the pinned checkout.
 
 Run a paired-opening evaluation against Raven's headless alpha-beta search:
 

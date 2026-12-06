@@ -129,4 +129,6 @@ or RL contracts. Gauntlet summaries separately count OpenSpiel's earlier
 Raven is likewise optional and is used only as a move selector. Its worker is
 isolated from engine state; every returned move is revalidated by this engine,
 which retains sole authority over wins and draws. The randomized Raven
-cross-check compares complete legal move paths before evaluation use.
+cross-check compares complete legal move paths before evaluation use. The
+tested Raven revision is pinned through `external/raven-checkers` as a Git
+submodule.

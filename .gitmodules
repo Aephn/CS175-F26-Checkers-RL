@@ -1,0 +1,3 @@
+[submodule "external/raven-checkers"]
+	path = external/raven-checkers
+	url = https://github.com/bcorfman/raven-checkers.git
