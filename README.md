@@ -82,6 +82,7 @@ move = alpha_beta(board, player, depth=4, evaluate=material_evaluate)
 - `checkers.visualize`: standalone SVG snapshots and interactive HTML replays
 - `checkers.evaluation`: paired-opening evaluation for any agent factories
 - `checkers.openspiel`: optional random and MCTS evaluation opponents
+- `checkers.raven`: optional Raven alpha-beta opponent in an isolated process
 
 `play_game` returns:
 
@@ -105,6 +106,8 @@ python3 -m unittest tests.test_search -v
 python3 -m unittest tests.test_game -v
 python3 -m unittest tests.test_perft -v
 python3 -m unittest tests.test_visualize -v
+python3 -m unittest tests.test_evaluation -v
+python3 -m unittest tests.test_raven -v
 ```
 
 Start-position perft regression counts are `7`, `49`, `302`, and `1469` for
@@ -143,6 +146,27 @@ summary = paired_opening_gauntlet(
     OPENINGS,
 )
 ```
+
+### Raven opponent
+
+Raven is also optional. Pin the tested checkout, then cross-check its rules:
+
+```bash
+git clone https://github.com/bcorfman/raven-checkers external/raven-checkers
+git -C external/raven-checkers checkout 92d5dbe27144ca7603fa5d3a3880df9186f39a1c
+export RAVEN_CHECKERS_PATH="$PWD/external/raven-checkers"
+python3 tools/crosscheck_raven.py --games 100 --seed 0
+```
+
+Run a paired-opening evaluation against Raven's headless alpha-beta search:
+
+```bash
+python3 tools/evaluate_raven.py --raven-depth 4 --openings 156 \
+  --json artifacts/raven-results.json
+```
+
+Raven runs in a persistent subprocess and returns only move paths. This engine
+still validates every move and remains responsible for all terminal rules.
 
 ## Play and record a demo
 

@@ -104,6 +104,7 @@ non-negative additional game limit; the rules layer still enforces the absolute
 - `visualize.py`: optional SVG snapshots and self-contained HTML replays.
 - `evaluation.py`: paired-opening gauntlets using fresh agent factories.
 - `openspiel.py`: optional random and MCTS opponents for evaluation only.
+- `raven.py`: optional subprocess adapter for Raven alpha-beta evaluation.
 
 Learning, training, feature extraction, evaluation plots, and RL policy logic
 remain outside the engine.
@@ -124,3 +125,8 @@ OpenSpiel remains an optional evaluation dependency. Its adapter converts
 segmented jump actions into complete engine moves and does not alter the engine
 or RL contracts. Gauntlet summaries separately count OpenSpiel's earlier
 40-captureless-ply boundary as `adjudicated_draws`.
+
+Raven is likewise optional and is used only as a move selector. Its worker is
+isolated from engine state; every returned move is revalidated by this engine,
+which retains sole authority over wins and draws. The randomized Raven
+cross-check compares complete legal move paths before evaluation use.
