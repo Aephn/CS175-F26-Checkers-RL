@@ -1,0 +1,22 @@
+{
+  "games": 312,
+  "openings": 156,
+  "wins": 2,
+  "draws": 161,
+  "adjudicated_draws": 0,
+  "losses": 149,
+  "score": 82.5,
+  "score_percentage": 26.442307692307693,
+  "by_color": {
+    "black": {
+      "wins": 0,
+      "draws": 44,
+      "losses": 112
+    },
+    "white": {
+      "wins": 2,
+      "draws": 117,
+      "losses": 37
+    }
+  }
+}

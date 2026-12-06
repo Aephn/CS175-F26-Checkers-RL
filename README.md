@@ -169,6 +169,11 @@ python3 tools/evaluate_raven.py --raven-depth 4 --openings 156 \
 Raven runs in a persistent subprocess and returns only move paths. This engine
 still validates every move and remains responsible for all terminal rules.
 
+The checked-in depth-2 reference run covers all 156 openings with colors
+swapped (`312` games, seed `0`). The material alpha-beta baseline scored `26.4%`
+against Raven: `2` wins, `161` draws, and `149` losses. Its machine-readable
+summary is in `artifacts/raven-baseline-depth2.json`.
+
 ## Play and record a demo
 
 Play in the terminal as Black against depth-2 search:
