@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rl-agent"
+version = "0.1.0"
+description = "TD(lambda) Checkers agent with alpha-beta and a linear value function"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+dqn = ["torch>=2.0"]
+
+[project.scripts]
+td-lambda-train = "rl_agents.td.train:main"
+dqn-train = "rl_agents.dqn.train:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rl_agents*"]
