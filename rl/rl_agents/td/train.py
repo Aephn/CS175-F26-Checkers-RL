@@ -19,7 +19,7 @@ import numpy as np
 
 from rl_agents.shared.self_play import run_self_play
 from rl_agents.td.agent import TDAgent
-from rl_agents.td.model import LinearValueFunction, save_checkpoint
+from rl_agents.td.model import LinearValueFunction, load_checkpoint, save_checkpoint
 from rl_agents.td.train_config import TrainConfig, WR_PCT_CALC_GAMES
 
 
@@ -34,7 +34,10 @@ def train_self_play(config: TrainConfig | None = None) -> LinearValueFunction:
         raise ValueError("max_plies must be at least 1 for training")
 
     rng = np.random.default_rng(cfg.seed)
-    value_func = LinearValueFunction.random(rng, scale=cfg.weight_init_scale)
+    if cfg.resume_from is not None:
+        value_func, _meta = load_checkpoint(cfg.resume_from)
+    else:
+        value_func = LinearValueFunction.random(rng, scale=cfg.weight_init_scale)
     agent = TDAgent(
         value_func,
         depth=cfg.depth,

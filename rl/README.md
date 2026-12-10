@@ -10,7 +10,7 @@ Layout:
   loop, and a random-baseline `evaluate_vs_random`
 - `rl_agents/td/` - TD(lambda) architecture: `model.py` (features, linear value,
   checkpoints), `learner.py`, `agent.py`, `train_config.py`, `train.py`
-- `rl_agents/dqn/` - afterstate DQN architecture (needs PyTorch, `pip install -e "./rl[dqn]"`):
+- `rl_agents/dqn/` - afterstate DQN architecture:
   `model.py` (encoding, network, checkpoints), `learner.py` (replay, targets),
   `agent.py`, `train_config.py`, `train.py`
 - Future architectures get their own sibling package with the same shape and
@@ -22,6 +22,10 @@ From the repository root:
 
 ```bash
 pip install -e ./rl
+
+# or if you have uv, for faster install:
+uv pip install -e ./rl
+
 export PYTHONPATH="$(pwd):$(pwd)/rl:${PYTHONPATH}"
 ```
 

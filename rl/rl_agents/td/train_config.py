@@ -55,6 +55,7 @@ class TrainConfig(BaseTrainConfig):
     epsilon: float = EPSILON
     depth: int = DEPTH
     weight_init_scale: float = WEIGHT_INIT_SCALE
+    resume_from: Path | None = None  # checkpoint dir whose weights to start from
 
     def __post_init__(self) -> None:
         # Invariant checks to make sure the config is valid

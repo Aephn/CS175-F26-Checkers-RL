@@ -3,8 +3,7 @@
 Groups everything specific to the DQN agent: ``model`` (side-to-move encoding,
 afterstate value network, checkpoints), ``learner`` (replay buffer, target
 network, Double-DQN targets), the playable agent, training config, and the
-self-play entry point. Requires PyTorch (``pip install -e "./rl[dqn]"``); it is not
-imported by ``rl_agents`` itself so the TD agent works without it.
+self-play entry point. PyTorch comes from the shared ``rl`` package deps.
 """
 
 from rl_agents.dqn.agent import DQNAgent

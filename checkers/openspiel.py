@@ -195,6 +195,15 @@ class OpenSpielAgent:
             if matches:
                 self._state = matches[0]
                 return
+            if any(
+                state.is_terminal()
+                and state.returns()[0] == 0
+                and open_spiel_board(state) == board
+                for state in frontier
+            ):
+                raise AdjudicatedDraw(
+                    "OpenSpiel reached its 40-ply captureless draw boundary"
+                )
             if depth == max_depth:
                 break
             frontier = [

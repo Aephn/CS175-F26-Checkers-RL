@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
+from collections.abc import Callable
 
 import numpy as np
 
@@ -37,8 +37,13 @@ class BaseTrainConfig:
     seed: int = 0
     max_plies: int = 200
     checkpoint_dir: Path = field(default_factory=lambda: Path("checkpoints/run"))
+    start_episode: int = 0  # episodes already completed; training resumes after it
 
     def __post_init__(self) -> None:
+        if type(self.start_episode) is not int or not (
+            0 <= self.start_episode < self.episode_cap
+        ):
+            raise ValueError("start_episode must be an int in [0, episode_cap)")
         # Invariant checks to make sure the config is valid
         if type(self.episode_cap) is not int or self.episode_cap < 1:
             raise ValueError("episode_cap must be a positive integer")
@@ -73,7 +78,7 @@ def run_self_play(
     milestone_set = {m for m in cfg.milestones if m <= cfg.episode_cap}
     cfg.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
-    for episode in range(1, cfg.episode_cap + 1):
+    for episode in range(cfg.start_episode + 1, cfg.episode_cap + 1):
         agent.reset_episode_state()
         try:
             result = play_game(agent, agent, opening=None, max_plies=cfg.max_plies)
