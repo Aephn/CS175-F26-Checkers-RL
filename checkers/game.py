@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from checkers.board import BLACK, WHITE, initial_board
 from checkers.moves import Move, apply_move

@@ -4,6 +4,7 @@
 #!! ERROR: mac is undefined. Use list command to see defined gitignore types !!#
 
 /examples/
+.DS_Store
 
 ### Python ###
 # Byte-compiled / optimized / DLL files
