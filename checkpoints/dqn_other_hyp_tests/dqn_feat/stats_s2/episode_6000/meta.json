@@ -1,0 +1,13 @@
+{
+  "episode": 6000,
+  "hidden_sizes": [
+    256,
+    128
+  ],
+  "gamma": 1.0,
+  "lr": 0.001,
+  "seed": 2,
+  "encoding_schema_id": "dqn_stats_v1",
+  "feature_set": "stats",
+  "input_dim": 14
+}

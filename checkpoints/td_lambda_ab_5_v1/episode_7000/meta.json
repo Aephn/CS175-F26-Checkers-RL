@@ -1,0 +1,11 @@
+{
+  "episode": 7000,
+  "depth": 5,
+  "alpha": 0.01,
+  "lambda": 0.7,
+  "gamma": 1.0,
+  "seed": 1,
+  "feature_schema_id": "td_linear_v1",
+  "feature_dim": 11,
+  "weight_norm": 3.8261252220572652
+}

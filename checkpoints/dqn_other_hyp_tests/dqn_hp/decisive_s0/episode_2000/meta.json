@@ -1,0 +1,13 @@
+{
+  "episode": 2000,
+  "hidden_sizes": [
+    256,
+    128
+  ],
+  "gamma": 1.0,
+  "lr": 0.0005,
+  "seed": 0,
+  "encoding_schema_id": "dqn_onehot_stats_v1",
+  "feature_set": "onehot_stats",
+  "input_dim": 142
+}
