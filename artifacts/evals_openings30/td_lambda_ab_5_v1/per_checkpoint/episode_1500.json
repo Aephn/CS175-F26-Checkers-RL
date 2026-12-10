@@ -1,0 +1,304 @@
+{
+  "self_play": {
+    "games": 60,
+    "wins": 12,
+    "draws": 36,
+    "losses": 12,
+    "win_rate": 0.2,
+    "draw_rate": 0.6,
+    "loss_rate": 0.2,
+    "score": 0.5,
+    "game_length": {
+      "avg": 75.16666666666667,
+      "min": 43,
+      "max": 106
+    },
+    "candidate_pieces": {
+      "avg": 2.8,
+      "min": 0,
+      "max": 6
+    },
+    "opponent_pieces": {
+      "avg": 2.8,
+      "min": 0,
+      "max": 6
+    },
+    "total_pieces": {
+      "avg": 5.6,
+      "min": 2,
+      "max": 11
+    },
+    "as_black": {
+      "games": 30,
+      "wins": 6,
+      "draws": 18,
+      "losses": 6,
+      "win_rate": 0.2,
+      "draw_rate": 0.6,
+      "loss_rate": 0.2,
+      "score": 0.5
+    },
+    "as_white": {
+      "games": 30,
+      "wins": 6,
+      "draws": 18,
+      "losses": 6,
+      "win_rate": 0.2,
+      "draw_rate": 0.6,
+      "loss_rate": 0.2,
+      "score": 0.5
+    }
+  },
+  "other_model": {
+    "games": 60,
+    "wins": 26,
+    "draws": 30,
+    "losses": 4,
+    "win_rate": 0.43333333333333335,
+    "draw_rate": 0.5,
+    "loss_rate": 0.06666666666666667,
+    "score": 0.6833333333333333,
+    "game_length": {
+      "avg": 73.98333333333333,
+      "min": 43,
+      "max": 124
+    },
+    "candidate_pieces": {
+      "avg": 4.5,
+      "min": 0,
+      "max": 11
+    },
+    "opponent_pieces": {
+      "avg": 2.466666666666667,
+      "min": 0,
+      "max": 10
+    },
+    "total_pieces": {
+      "avg": 6.966666666666667,
+      "min": 3,
+      "max": 14
+    },
+    "as_black": {
+      "games": 30,
+      "wins": 14,
+      "draws": 13,
+      "losses": 3,
+      "win_rate": 0.4666666666666667,
+      "draw_rate": 0.43333333333333335,
+      "loss_rate": 0.1,
+      "score": 0.6833333333333333
+    },
+    "as_white": {
+      "games": 30,
+      "wins": 12,
+      "draws": 17,
+      "losses": 1,
+      "win_rate": 0.4,
+      "draw_rate": 0.5666666666666667,
+      "loss_rate": 0.03333333333333333,
+      "score": 0.6833333333333333
+    }
+  },
+  "random": {
+    "games": 60,
+    "wins": 60,
+    "draws": 0,
+    "losses": 0,
+    "win_rate": 1.0,
+    "draw_rate": 0.0,
+    "loss_rate": 0.0,
+    "score": 1.0,
+    "game_length": {
+      "avg": 45.53333333333333,
+      "min": 33,
+      "max": 89
+    },
+    "candidate_pieces": {
+      "avg": 7.116666666666666,
+      "min": 3,
+      "max": 10
+    },
+    "opponent_pieces": {
+      "avg": 0.2833333333333333,
+      "min": 0,
+      "max": 2
+    },
+    "total_pieces": {
+      "avg": 7.4,
+      "min": 3,
+      "max": 11
+    },
+    "as_black": {
+      "games": 30,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "win_rate": 1.0,
+      "draw_rate": 0.0,
+      "loss_rate": 0.0,
+      "score": 1.0
+    },
+    "as_white": {
+      "games": 30,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "win_rate": 1.0,
+      "draw_rate": 0.0,
+      "loss_rate": 0.0,
+      "score": 1.0
+    }
+  },
+  "engines": {
+    "alpha_beta_d4": {
+      "games": 60,
+      "wins": 7,
+      "draws": 51,
+      "losses": 2,
+      "win_rate": 0.11666666666666667,
+      "draw_rate": 0.85,
+      "loss_rate": 0.03333333333333333,
+      "score": 0.5416666666666666,
+      "game_length": {
+        "avg": 78.76666666666667,
+        "min": 49,
+        "max": 112
+      },
+      "candidate_pieces": {
+        "avg": 3.783333333333333,
+        "min": 0,
+        "max": 7
+      },
+      "opponent_pieces": {
+        "avg": 3.9,
+        "min": 0,
+        "max": 9
+      },
+      "total_pieces": {
+        "avg": 7.683333333333334,
+        "min": 2,
+        "max": 12
+      },
+      "as_black": {
+        "games": 30,
+        "wins": 3,
+        "draws": 27,
+        "losses": 0,
+        "win_rate": 0.1,
+        "draw_rate": 0.9,
+        "loss_rate": 0.0,
+        "score": 0.55
+      },
+      "as_white": {
+        "games": 30,
+        "wins": 4,
+        "draws": 24,
+        "losses": 2,
+        "win_rate": 0.13333333333333333,
+        "draw_rate": 0.8,
+        "loss_rate": 0.06666666666666667,
+        "score": 0.5333333333333333
+      }
+    },
+    "mcts_500": {
+      "games": 60,
+      "wins": 1,
+      "draws": 28,
+      "losses": 31,
+      "win_rate": 0.016666666666666666,
+      "draw_rate": 0.4666666666666667,
+      "loss_rate": 0.5166666666666667,
+      "score": 0.25,
+      "game_length": {
+        "avg": 95.15,
+        "min": 46,
+        "max": 157
+      },
+      "candidate_pieces": {
+        "avg": 1.6666666666666667,
+        "min": 0,
+        "max": 7
+      },
+      "opponent_pieces": {
+        "avg": 3.433333333333333,
+        "min": 1,
+        "max": 9
+      },
+      "total_pieces": {
+        "avg": 5.1,
+        "min": 1,
+        "max": 16
+      },
+      "as_black": {
+        "games": 30,
+        "wins": 1,
+        "draws": 13,
+        "losses": 16,
+        "win_rate": 0.03333333333333333,
+        "draw_rate": 0.43333333333333335,
+        "loss_rate": 0.5333333333333333,
+        "score": 0.25
+      },
+      "as_white": {
+        "games": 30,
+        "wins": 0,
+        "draws": 15,
+        "losses": 15,
+        "win_rate": 0.0,
+        "draw_rate": 0.5,
+        "loss_rate": 0.5,
+        "score": 0.25
+      }
+    },
+    "raven_d4": {
+      "games": 60,
+      "wins": 1,
+      "draws": 33,
+      "losses": 26,
+      "win_rate": 0.016666666666666666,
+      "draw_rate": 0.55,
+      "loss_rate": 0.43333333333333335,
+      "score": 0.2916666666666667,
+      "game_length": {
+        "avg": 90.58333333333333,
+        "min": 50,
+        "max": 173
+      },
+      "candidate_pieces": {
+        "avg": 1.5166666666666666,
+        "min": 0,
+        "max": 6
+      },
+      "opponent_pieces": {
+        "avg": 4.516666666666667,
+        "min": 0,
+        "max": 9
+      },
+      "total_pieces": {
+        "avg": 6.033333333333333,
+        "min": 3,
+        "max": 14
+      },
+      "as_black": {
+        "games": 30,
+        "wins": 0,
+        "draws": 12,
+        "losses": 18,
+        "win_rate": 0.0,
+        "draw_rate": 0.4,
+        "loss_rate": 0.6,
+        "score": 0.2
+      },
+      "as_white": {
+        "games": 30,
+        "wins": 1,
+        "draws": 21,
+        "losses": 8,
+        "win_rate": 0.03333333333333333,
+        "draw_rate": 0.7,
+        "loss_rate": 0.26666666666666666,
+        "score": 0.38333333333333336
+      }
+    }
+  }
+}

@@ -10,10 +10,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
+    "torch>=2.0",
+    "matplotlib>=3.7",
+    "pillow>=10.0",
 ]
-
-[project.optional-dependencies]
-dqn = ["torch>=2.0"]
 
 [project.scripts]
 td-lambda-train = "rl_agents.td.train:main"

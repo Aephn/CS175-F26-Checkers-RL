@@ -10,7 +10,8 @@ The learning system is intentionally separate from this repository layer. See
 ## Requirements
 
 - Python 3.10+
-- NumPy
+- Installable Python deps via `pip install -e ./rl` (NumPy, PyTorch, Matplotlib, Pillow)
+- `ffmpeg` on `PATH` only if you record `.mp4` demos from the visual board
 
 Run commands from the repository root. To verify the engine:
 

@@ -20,6 +20,17 @@ from matplotlib import pyplot as plt
 Results = dict[int, dict[str, object]]
 Series = dict[str, dict[int, dict[str, object]]]  # baseline -> episode -> stats
 
+# Fixed color per baseline so every figure uses the same legend colors, even
+# when a run is missing some baselines (e.g. no matching other-model episodes).
+BASELINE_COLORS = {
+    "self_play": "tab:blue",
+    "other_model": "tab:orange",
+    "random": "tab:green",
+    "engine:alpha_beta_d4": "tab:red",
+    "engine:mcts_500": "tab:purple",
+    "engine:raven_d4": "tab:brown",
+}
+
 
 def plot_training_curve(episodes, rewards):
     """Plot reward against training episode.
@@ -121,7 +132,13 @@ def plot_metric(
     for baseline, (episodes, values) in metric_series(results, key).items():
         if percent:
             values = [v * 100 for v in values]
-        ax.plot(episodes, values, marker="o", label=baseline)
+        ax.plot(
+            episodes,
+            values,
+            marker="o",
+            label=baseline,
+            color=BASELINE_COLORS.get(baseline),
+        )
     ax.set_xlabel("Training episodes")
     ax.set_ylabel(ylabel or title)
     ax.set_title(title)

@@ -20,6 +20,7 @@ Run with the repo root and ``rl`` on ``PYTHONPATH`` (see examples/train_dqn.py).
 from __future__ import annotations
 
 import json
+import random
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,13 +29,17 @@ from collections.abc import Callable
 
 import numpy as np
 
+from checkers.board import initial_board
+from checkers.evaluation import AdjudicatedDraw
 from checkers.game import play_game
+from checkers.openings import OPENINGS, apply_opening
 from checkers.search import alpha_beta, material_evaluate
 from rl_agents.agent import Agent
 from rl_agents.shared.self_play import random_player
 
 GAMES_PER_SUITE = 200  # 100 as Black + 100 as White
 MAX_PLIES = 200
+OPENING_SEED = 0
 _EPISODE_RE = re.compile(r"^episode_(\d+)$")
 
 # A factory builds a fresh opponent for each game (some engines keep state).
@@ -106,6 +111,7 @@ def play_one(
     opponent: Agent,
     candidate_is_black: bool,
     max_plies: int = MAX_PLIES,
+    opening: list[tuple[int, int]] | None = None,
 ) -> GameRecord:
     """Play one game and summarize it for the candidate.
 
@@ -113,11 +119,31 @@ def play_one(
     opponent: agent it plays against.
     candidate_is_black: True to seat the candidate as Black, else White.
     max_plies: ply cap per game; a capped game counts as a draw.
+    opening: optional three-move opening played before the agents take over.
     """
+    if opening is None:
+        last = {"board": initial_board(), "plies": 0}
+    else:
+        last = {"board": apply_opening(initial_board(), opening), "plies": 3}
+
+    def tracked(agent: Agent) -> Agent:
+        def move(board, player):
+            last["board"] = board
+            chosen = agent(board, player)
+            last["plies"] += 1
+            return chosen
+
+        return move
+
     black, white = (
         (candidate, opponent) if candidate_is_black else (opponent, candidate)
     )
-    result = play_game(black, white, opening=None, max_plies=max_plies)
+    try:
+        result = play_game(
+            tracked(black), tracked(white), opening=opening, max_plies=max_plies
+        )
+    except AdjudicatedDraw:  # external engine hit its own draw rule
+        result = {"winner": 0, "plies": last["plies"], "boards": [last["board"]]}
     winner = result["winner"]  # 1 Black, -1 White, 0 draw
     if winner == 0:
         outcome = 0
@@ -199,8 +225,13 @@ def run_match(
     opponent_factory: AgentFactory,
     games: int = GAMES_PER_SUITE,
     max_plies: int = MAX_PLIES,
+    use_openings: bool = True,
 ) -> dict[str, object]:
     """Play ``games`` games, half as each color, against fresh opponents.
+
+    With ``use_openings`` every game pair (one as Black, one as White) starts
+    from the same 3-move opening; the openings are a fixed seeded sample of
+    ``OPENINGS`` so every checkpoint sees the same ones.
 
     candidate: frozen agent under test.
     opponent_factory: ``factory(game_index) -> Agent``, called once per game.
@@ -210,11 +241,18 @@ def run_match(
     """
     if games < 2 or games % 2:
         raise ValueError("games must be an even number >= 2")
+    pairs = games // 2
+    if use_openings:
+        order = random.Random(OPENING_SEED).sample(range(len(OPENINGS)), len(OPENINGS))
+        openings = [list(OPENINGS[order[i % len(order)]]) for i in range(pairs)]
     records = []
     for game in range(games):
         candidate_is_black = game % 2 == 0
         opponent = opponent_factory(game)
-        records.append(play_one(candidate, opponent, candidate_is_black, max_plies))
+        opening = openings[game // 2] if use_openings else None
+        records.append(
+            play_one(candidate, opponent, candidate_is_black, max_plies, opening)
+        )
     return summarize(records)
 
 
