@@ -1,14 +1,4 @@
-"""Self-play training driver for the TD(lambda) agent.
-
-Creates a shared live ``TDAgent`` for both seats and hands it to the shared
-``run_self_play`` loop, which plays games from the initial board via
-``play_game``, applies the terminal TD update after each game, and saves
-checkpoints at configured milestones plus the final episode.
-
-This is the orchestration layer: it wires config, value init, the agent, and
-checkpoint I/O. It does not implement features, TD math, or search itself. Also exposes a CLI entry point (``td-lambda-train`` /
-``python -m rl_agents.td.train``).
-"""
+"""Train a TD(lambda) agent with self-play. Also ``python -m rl_agents.td.train``."""
 
 from __future__ import annotations
 
@@ -24,11 +14,7 @@ from rl_agents.td.train_config import TrainConfig, WR_PCT_CALC_GAMES
 
 
 def train_self_play(config: TrainConfig | None = None) -> LinearValueFunction:
-    """Run self-play and return the trained value function.
-
-    config: hyperparameters for this run. ``None`` uses ``TrainConfig()``.
-    A checkpoint is written at each milestone and after the final episode.
-    """
+    """Run self-play and return the trained value function."""
     cfg = config if config is not None else TrainConfig()
     if cfg.max_plies < 1:
         raise ValueError("max_plies must be at least 1 for training")

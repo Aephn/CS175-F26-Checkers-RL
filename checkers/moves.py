@@ -126,7 +126,7 @@ def captured_squares(move: Move) -> list[int]:
             middle = rc_to_square(
                 (start_row + end_row) // 2, (start_col + end_col) // 2
             )
-            if middle is None:  # Defensive: diagonal jumps always cross a dark square.
+            if middle is None:
                 raise ValueError("move path contains an invalid jump")
             captured.append(middle)
 
@@ -155,7 +155,7 @@ def apply_move(board: list[int], move: Move, player: int) -> list[int]:
             middle = rc_to_square(
                 (start_row + end_row) // 2, (start_col + end_col) // 2
             )
-            if middle is None:  # Already guaranteed by legal move validation.
+            if middle is None:
                 raise ValueError("move contains an invalid jump")
             result[middle] = 0
         result[landing] = piece

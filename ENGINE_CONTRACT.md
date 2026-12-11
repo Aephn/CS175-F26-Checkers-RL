@@ -1,7 +1,7 @@
 # Checkers Engine Contract
 
-This document fixes the engine behavior consumed by the RL code. The public
-signatures from the project prompt remain unchanged.
+Engine behavior the RL code depends on. Public signatures from the project
+prompt stay the same.
 
 ## 1. State and coordinates
 
@@ -93,7 +93,7 @@ Thus `len(boards) == plies + 1` and `len(moves) == plies`. `max_plies` is a
 non-negative additional game limit; the rules layer still enforces the absolute
 200-ply cap. If an opening is supplied, `max_plies` must be at least three.
 
-## 6. Module boundaries
+## 6. Modules
 
 - `board.py`: representation, coordinates, initialization, encoding.
 - `moves.py`: generation, capture paths, legal application.
@@ -109,7 +109,7 @@ non-negative additional game limit; the rules layer still enforces the absolute
 Learning, training, feature extraction, evaluation plots, and RL policy logic
 remain outside the engine.
 
-## 7. Acceptance gates
+## 7. Tests
 
 Tests cover the published examples plus immutability, stable ordering, invalid
 agent moves, callback isolation, history boundaries, record replay, and all 156

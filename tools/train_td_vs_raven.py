@@ -1,33 +1,22 @@
-"""Train a TD(lambda) agent by playing against the Raven Checkers engine.
+"""Train TD(lambda) against Raven. The agent switches colors each episode.
 
-Unlike self-play, only the TD agent learns; Raven is a fixed opponent. The
-agent plays Black in odd episodes and White in even ones. Because the value
-function is on a Black-positive scale, one set of weights serves both colors.
+Run from the repo root after ``git submodule update --init --recursive``:
 
-Run from the repository root:
-
-    git submodule update --init --recursive      # Raven checkout
-    export PYTHONPATH="$(pwd):$(pwd)/rl:${PYTHONPATH}"
-    python examples/train_td_vs_raven.py                       # warm start from episode_10000
-    python examples/train_td_vs_raven.py --from-scratch        # no transfer
-    python examples/train_td_vs_raven.py --raven-depth 2 --episodes 2000
-
-Design notes
-* The TD agent is only called on its own plies, so its TD updates bridge two
-  plies (its state -> its next state) with Raven's reply folded into the
-  environment. This is valid TD learning; the terminal reward still comes
-  from the game result.
-* Raven is deterministic-ish, so epsilon-random moves and a random 3-ply
-  opening (``--random-opening``, on by default) keep the games from repeating.
-* Checkpoints go to ``--out`` and use the same ``episode_N`` layout, so the
-  existing eval scripts work on them. Episode numbers continue from
-  ``--start-episode`` so curves line up with the source run.
+    python tools/train_td_vs_raven.py
+    python tools/train_td_vs_raven.py --from-scratch
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[1]
+for _path in (_ROOT, _ROOT / "rl"):
+    _path_str = str(_path)
+    if _path_str not in sys.path:
+        sys.path.insert(0, _path_str)
 
 import numpy as np
 

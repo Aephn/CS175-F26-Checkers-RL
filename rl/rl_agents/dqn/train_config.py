@@ -1,10 +1,4 @@
-"""Training-run hyperparameters for the DQN self-play loop.
-
-Source of truth for a DQN train job: network size, optimizer and replay
-settings, exploration schedule, and evaluation cadence. ``DQNConfig`` extends
-the shared ``BaseTrainConfig`` (episode cap, milestones, gamma, seed, ply cap,
-checkpoint directory) with those values for ``train.py``.
-"""
+"""Hyperparameters for a DQN self-play run."""
 
 from __future__ import annotations
 
@@ -13,7 +7,6 @@ from pathlib import Path
 
 from rl_agents.shared.self_play import BaseTrainConfig
 
-"""DEFAULT TRAINING HYPERPARAMETERS"""
 EPISODE_CAP = 10_000
 MILESTONES = (1000, 2000, 5000, 10000)
 HIDDEN_SIZES = (256, 128)
@@ -34,7 +27,6 @@ MAX_PLIES = 200
 CHECKPOINT_DIR = Path("checkpoints/dqn")
 EVAL_EVERY = 500  # episodes between win-rate checks vs a random player; 0 disables
 EVAL_GAMES = 20
-"""END TRAINING HYPERPARAMETERS"""
 
 
 @dataclass(frozen=True)

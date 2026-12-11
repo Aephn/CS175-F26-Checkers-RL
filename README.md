@@ -1,11 +1,10 @@
 # CS175 Checkers Engine
 
-A deterministic American checkers engine for RL self-play and evaluation. It
-provides immutable board operations, complete legal moves, game rules, the
-official 156-opening deck, alpha-beta search, and an agent-facing game loop.
+American checkers engine for self-play and evaluation: boards, legal moves,
+rules, the 156 official openings, alpha-beta, and a game loop.
 
-The learning system is intentionally separate from this repository layer. See
-[ENGINE_CONTRACT.md](ENGINE_CONTRACT.md) for the exact RL-facing conventions.
+Learning code is in `rl/`. [ENGINE_CONTRACT.md](ENGINE_CONTRACT.md) lists the
+conventions those agents rely on.
 
 ## Requirements
 

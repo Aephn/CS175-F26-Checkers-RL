@@ -1,36 +1,8 @@
-"""DQN learning machinery: replay buffer, target network, and gradient steps.
+"""Replay buffer and DQN updates.
 
-Replay
-------
-One transition per ply, from the mover's point of view:
-
-* ``board``: canonical afterstate right after the mover's move (int8, 32).
-* ``reward``: terminal result for the mover (win +1, draw ``draw_reward``,
-  loss -1), otherwise 0.
-* ``done``: True when this move ended the game.
-* ``next_boards``: canonical afterstates of every legal reply available to the
-  *opponent*, each from the opponent's perspective (shape (k, 32)). Empty when
-  ``done``. The bootstrap target needs the best of these replies.
-
-Boards are stored as compact int8 and one-hot encoded only when a batch is
-built, which keeps memory small even though ``next_boards`` is ragged.
-
-Learner
--------
-``DQNLearner`` owns the pieces that change the network: the replay buffer, a
-periodically synced target network, the optimizer, and the epsilon schedule.
-``DQNAgent`` feeds it one transition per ply and calls ``on_ply`` so updates
-happen online during self-play.
-
-Targets use the negamax form for a zero-sum game. A transition stores the
-mover's afterstate; the opponent then replies, so the mover's value is the
-*negative* of the opponent's best reply value:
-
-    done:      y = r
-    otherwise: y = r - gamma * max_{a'} Q_target(afterstate(s', a'))
-
-with ``a'`` chosen by the online network (Double DQN) among the opponent's
-legal replies only.
+Terminal: y = r
+Otherwise: y = r - gamma * max Q_target(opponent replies)
+The action is chosen by the online network (Double DQN).
 """
 
 from __future__ import annotations
@@ -47,9 +19,6 @@ from rl_agents.dqn.model import QNetwork, encode_canonical
 from rl_agents.dqn.train_config import DQNConfig
 
 _MASKED = -1e9
-
-
-"""REPLAY BUFFER"""
 
 
 @dataclass
@@ -135,9 +104,6 @@ class ReplayBuffer:
             next_boards=next_boards,
             next_mask=next_mask,
         )
-
-
-"""TARGETS AND LEARNER"""
 
 
 def compute_targets(

@@ -1,4 +1,4 @@
-"""Unit tests for the code shared by every architecture (no PyTorch needed)."""
+"""Tests for checkpoints and the self-play loop. No PyTorch."""
 
 from __future__ import annotations
 

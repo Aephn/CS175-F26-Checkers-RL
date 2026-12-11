@@ -1,27 +1,13 @@
-"""Spectate a game between two frozen agent checkpoints (TD(lambda) or DQN).
+"""Watch two checkpointed agents play (TD or DQN).
 
-Each side's architecture is auto-detected from the checkpoint folder
-(``weights.npy`` -> TD, ``model.pt`` -> DQN). Override with ``--black-type`` /
-``--white-type`` if needed.
+The checkpoint folder decides the type (``weights.npy`` or ``model.pt``).
+``--depth`` only affects TD agents.
 
-Run from the repository root (venv active):
+Run from the repo root:
 
-    export PYTHONPATH="$(pwd):${PYTHONPATH}"
-    python examples/play_agent_vs_agent.py \\
+    python tools/play_agent_vs_agent.py \\
         --black checkpoints/td_lambda_demo/episode_50 \\
         --white checkpoints/dqn_demo/episode_100
-    python examples/play_agent_vs_agent.py --black ... --white ... --random-opening
-    python examples/play_agent_vs_agent.py --black ... --white ... --delay 0.8
-    python examples/play_agent_vs_agent.py --black ... --white ... --ascii
-    python examples/play_agent_vs_agent.py --black ... --white ... \\
-        --skip --record artifacts/game.gif
-
-``--depth`` / ``--black-depth`` / ``--white-depth`` only affect TD agents; DQN
-agents evaluate afterstates with one network pass and do no search.
-
-``--skip`` plays the match headlessly (no live spectating), then — when
-``--record`` is set — scrubs the finished game through the visual board just
-long enough to capture frames and write the file.
 """
 
 from __future__ import annotations
@@ -32,14 +18,16 @@ import sys
 from pathlib import Path
 from collections.abc import Callable
 
+_ROOT = Path(__file__).resolve().parents[1]
+for _path in (_ROOT, _ROOT / "rl"):
+    _path_str = str(_path)
+    if _path_str not in sys.path:
+        sys.path.insert(0, _path_str)
+
 from checkers.board import format_board, initial_board
 from checkers.game import play_game
 from checkers.moves import Move
 from checkers.openings import apply_opening, random_opening
-
-_EXAMPLES_DIR = Path(__file__).resolve().parent
-if str(_EXAMPLES_DIR) not in sys.path:
-    sys.path.insert(0, str(_EXAMPLES_DIR))
 
 TD_WEIGHTS = "weights.npy"
 DQN_WEIGHTS = "model.pt"
@@ -105,13 +93,13 @@ def main() -> None:
         "--black-type",
         choices=("auto", "td", "dqn"),
         default="auto",
-        help="Architecture of the Black checkpoint (default: auto-detect)",
+        help="Architecture of the Black checkpoint",
     )
     parser.add_argument(
         "--white-type",
         choices=("auto", "td", "dqn"),
         default="auto",
-        help="Architecture of the White checkpoint (default: auto-detect)",
+        help="Architecture of the White checkpoint",
     )
     parser.add_argument(
         "--depth",
@@ -163,15 +151,12 @@ def main() -> None:
         "--record-frame-ms",
         type=int,
         default=500,
-        help="Default milliseconds per recorded frame (default: 500)",
+        help="Milliseconds per recorded frame",
     )
     parser.add_argument(
         "--skip",
         action="store_true",
-        help=(
-            "Play headlessly as fast as possible; with --record, scrub the "
-            "finished game through the GUI only to capture frames, then exit"
-        ),
+        help="Play without the GUI. With --record, only the capture pass uses it",
     )
     args = parser.parse_args()
     if args.record is not None and args.ascii:

@@ -45,9 +45,7 @@ def plot_training_curve(episodes, rewards):
     plt.show()
 
 
-# ---------------------------------------------------------------------------
-# Data shaping
-# ---------------------------------------------------------------------------
+# reshape results
 
 
 def load_results(path: Path | str) -> Results:
@@ -101,9 +99,7 @@ def metric_series(results: Results, key: str) -> dict[str, tuple[list[int], list
     return out
 
 
-# ---------------------------------------------------------------------------
-# Plots
-# ---------------------------------------------------------------------------
+# plots
 
 
 def plot_metric(

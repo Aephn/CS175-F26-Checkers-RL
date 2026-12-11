@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Cross-check reachable move sets against OpenSpiel.
+"""Compare legal moves against OpenSpiel.
 
-OpenSpiel is an optional development dependency. It represents each jump in a
-multi-jump as a separate action, so this adapter combines them into the engine's
-full-turn move paths before comparing.
+OpenSpiel stores each jump as its own action, so multi-jumps are joined into
+one engine move before the sets are compared.
 """
 
 from __future__ import annotations

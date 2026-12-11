@@ -1,4 +1,4 @@
-"""Agent-facing game loop and result recording."""
+"""Game loop and recorded results."""
 
 from __future__ import annotations
 

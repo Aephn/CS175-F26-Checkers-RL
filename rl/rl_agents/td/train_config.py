@@ -1,14 +1,4 @@
-"""Training-run hyperparameters for the TD(lambda) self-play loop.
-
-This file is the source of truth for a train job: episode cap, milestone save
-points, learning rates (alpha, lambda, gamma), search depth, RNG seed, ply
-cap, checkpoint directory, and weight-init scale. ``TrainConfig`` packages
-those values for ``train.py``.
-
-Defaults here are what a full training run uses unless a script or CLI
-overrides them. Constructor defaults on ``TDAgent`` are only fallbacks for
-hand-built agents outside this config.
-"""
+"""Hyperparameters for a TD(lambda) self-play run."""
 
 from __future__ import annotations
 
@@ -17,7 +7,6 @@ from pathlib import Path
 
 from rl_agents.shared.self_play import BaseTrainConfig
 
-"""DEFAULT TRAINING HYPERPARAMETERS"""
 EPISODE_CAP = 12_000
 MILESTONES = (1000, 2000, 5000, 10000)
 ALPHA = 0.01
@@ -33,16 +22,10 @@ WEIGHT_INIT_SCALE = 0.01
 ### NOTE: USE FOR WR CALCULATION, not IMPLEMENTED
 WR_PCT_CALC_GAMES = 100  # number of games to calculate WR percentage
 
-"""END TRAINING HYPERPARAMETERS"""
-
 
 @dataclass(frozen=True)
 class TrainConfig(BaseTrainConfig):
-    """Defaults locked from the TD(lambda) design.
-
-    Extends ``BaseTrainConfig`` (episode cap, milestones, gamma, seed, ply cap,
-    checkpoint directory) with the TD-specific values.
-    """
+    """TD(lambda) run settings."""
 
     episode_cap: int = EPISODE_CAP
     milestones: tuple[int, ...] = MILESTONES
@@ -58,7 +41,6 @@ class TrainConfig(BaseTrainConfig):
     resume_from: Path | None = None  # checkpoint dir whose weights to start from
 
     def __post_init__(self) -> None:
-        # Invariant checks to make sure the config is valid
         super().__post_init__()
         if type(self.depth) is not int or self.depth < 1:
             raise ValueError("depth must be a positive integer")

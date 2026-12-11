@@ -1,15 +1,8 @@
-"""Online TD(lambda) weight updates for the linear value function.
+"""TD(lambda) updates for the linear value function.
 
-Owns the eligibility trace vector ``z`` and applies the locked update rule to
-``LinearValueFunction.w`` in place:
-
-1. ``delta = r + gamma * V(s') - V(s)`` (terminal uses ``V(terminal) = 0``)
-2. ``z = gamma * lambda * z + phi(s)``
-3. ``w = w + alpha * delta * z``
-
-``TDAgent`` calls ``step`` between non-terminal plies and ``terminal_step``
-after ``play_game`` returns a winner. This module does not choose moves; it
-only trains the weights that the value function and alpha-beta leaves use.
+delta = r + gamma * V(s') - V(s)  (terminal uses V = 0)
+z = gamma * lambda * z + phi(s)
+w = w + alpha * delta * z
 """
 
 from __future__ import annotations
@@ -29,13 +22,6 @@ class TDLambdaUpdater:
         lambda_: float,
         gamma: float,
     ) -> None:
-        """Bind a value function and the three TD rates.
-
-        value_func: weights updated in place. Traces start at zero.
-        alpha: step size in ``w = w + alpha * delta * z``.
-        lambda_: eligibility-trace decay in ``z = gamma * lambda * z + phi``.
-        gamma: discount on the next state's value and on the trace.
-        """
         if alpha < 0 or lambda_ < 0 or gamma < 0:
             raise ValueError("alpha, lambda_, and gamma must be non-negative")
         self.value_func = value_func

@@ -1,25 +1,25 @@
-"""Example: train an afterstate DQN Checkers agent with self-play.
+"""Train a DQN agent with self-play.
 
-Run from the repository root:
-
-    pip install -e "./rl[dqn]"
-    export PYTHONPATH="$(pwd):$(pwd)/rl:${PYTHONPATH}"
-    python examples/train_dqn.py
-
-Edit DQNConfig (or the constants in rl_agents/dqn/train_config.py) to change
-episodes, network size, exploration, and other hyperparameters.
+Run from the repo root: ``python tools/train_dqn.py``
+Hyperparameters live in ``rl_agents/dqn/train_config.py``.
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[1]
+for _path in (_ROOT, _ROOT / "rl"):
+    _path_str = str(_path)
+    if _path_str not in sys.path:
+        sys.path.insert(0, _path_str)
 
 from rl_agents.dqn import DQNConfig, train_self_play
 
 
 def main() -> None:
-    # Short smoke run. For a full run, omit the overrides so the defaults in
-    # train_config.py apply (currently 10_000 episodes).
+    # 10k episodes, save every 500. Defaults are in train_config.py.
     config = DQNConfig(
         episode_cap=10000,
         milestones=[i * 500 for i in range(1, 20)],

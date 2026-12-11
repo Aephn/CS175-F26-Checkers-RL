@@ -1,35 +1,8 @@
-"""Board encoding, afterstate value network, and checkpoints for the DQN agent.
+"""Mover-relative board encoding, afterstate network, and DQN checkpoints.
 
-Encoding
---------
-The network always sees a position from the mover's point of view, so a single
-set of weights plays both colors. ``canonical_boards`` converts engine boards
-into that frame and ``encode_canonical`` expands them into the one-hot input.
-
-Canonical frame: "positive" pieces belong to the player who just moved (the
-mover) and advance toward higher square indices, exactly like Black in the
-engine. For White the board is rotated 180 degrees and the signs are flipped.
-In the engine's 0-31 playable-square indexing, a 180 degree rotation maps
-square ``i`` to ``31 - i`` (verified by the tests against ``square_to_rc``).
-
-Bump ``ENCODING_SCHEMA_ID`` when the layout changes so old checkpoints fail
-loudly instead of loading into the wrong input shape.
-
-Network
--------
-``QNetwork`` maps an encoded *afterstate* (the board right after a move, seen
-from the mover's perspective) to a scalar in (-1, 1): the expected game result
-for the player who just made that move. ``Q(s, a)`` is therefore
-``QNetwork(encode(apply_move(s, a)))``, so there is no fixed action space to
-mask and mandatory captures are respected automatically. The ``tanh`` output
-matches the reward scale (win +1, draw 0, loss -1) with ``gamma = 1``.
-
-Checkpoints
------------
-``save_checkpoint`` writes ``model.pt`` (network ``state_dict``) plus a
-``meta.json`` sidecar. ``load_checkpoint`` rejects an encoding schema or input
-size that does not match this code. Only inference state is saved: optimizer
-state and the replay buffer are not, so training cannot resume bit-for-bit.
+Bump ``ENCODING_SCHEMA_ID`` when the encoding changes, or an old checkpoint
+will load into the wrong input size. White is rotated 180 degrees (square
+``i`` maps to ``31 - i``) and sign-flipped so both colors share one network.
 """
 
 from __future__ import annotations
@@ -52,9 +25,6 @@ from rl_agents.shared.checkpoints import (
 ENCODING_SCHEMA_ID = "dqn_onehot_v1"
 INPUT_DIM = 4 * PLAYABLE_SQUARES  # own man, own king, opponent man, opponent king
 WEIGHTS_NAME = "model.pt"
-
-
-"""ENCODING"""
 
 
 def canonical_boards(boards, player: int) -> np.ndarray:
@@ -90,9 +60,6 @@ def encode(board: list[int], player: int) -> np.ndarray:
     return encode_canonical(canonical_boards(board, player))
 
 
-"""NETWORK"""
-
-
 class QNetwork(nn.Module):
     """MLP from an encoded afterstate to the mover's expected result."""
 
@@ -101,11 +68,6 @@ class QNetwork(nn.Module):
         input_dim: int = INPUT_DIM,
         hidden_sizes: tuple[int, ...] = (256, 128),
     ) -> None:
-        """Build the network.
-
-        input_dim: length of the encoded board vector.
-        hidden_sizes: width of each hidden layer, in order.
-        """
         super().__init__()
         if not hidden_sizes or any(type(h) is not int or h < 1 for h in hidden_sizes):
             raise ValueError("hidden_sizes must be a non-empty tuple of positive ints")
@@ -126,9 +88,6 @@ class QNetwork(nn.Module):
         return self.layers(x).squeeze(-1)
 
 
-"""CHECKPOINTS"""
-
-
 def save_checkpoint(
     directory: Path | str,
     *,
@@ -138,15 +97,7 @@ def save_checkpoint(
     lr: float,
     seed: int,
 ) -> Path:
-    """Write ``model.pt`` and ``meta.json``. Returns the checkpoint directory.
-
-    directory: folder to create or overwrite.
-    net: network whose weights are saved.
-    episode: training episode this snapshot belongs to.
-    gamma: discount used in training, recorded for reference.
-    lr: learning rate used in training, recorded for reference.
-    seed: RNG seed of the training run.
-    """
+    """Write ``model.pt`` and ``meta.json``. Returns the checkpoint directory."""
     meta: dict[str, Any] = {
         "episode": episode,
         "hidden_sizes": list(net.hidden_sizes),
@@ -165,11 +116,7 @@ def save_checkpoint(
 
 
 def load_checkpoint(directory: Path | str) -> tuple[QNetwork, dict[str, Any]]:
-    """Load a network and its metadata. Raises if it does not match this code.
-
-    directory: folder containing ``model.pt`` and ``meta.json``.
-    Returns ``(QNetwork, meta)`` with the network in eval mode.
-    """
+    """Load a network and its metadata. Raises if the encoding does not match."""
     model_path, meta = read_checkpoint(directory, weights_name=WEIGHTS_NAME)
     check_meta(meta, encoding_schema_id=ENCODING_SCHEMA_ID, input_dim=INPUT_DIM)
 

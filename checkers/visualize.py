@@ -25,7 +25,7 @@ def _display_rc(square: int, flipped: bool) -> tuple[int, int]:
 def board_to_svg(
     board: list[int], move: Move | None = None, *, flipped: bool = False
 ) -> str:
-    """Render a board as a standalone, slide-friendly SVG string."""
+    """Render a board as an SVG string."""
     _validate_board(board)
     if move is not None:
         if not isinstance(move, tuple) or len(move) < 2:

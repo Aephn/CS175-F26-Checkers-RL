@@ -1,37 +1,7 @@
-"""Features, linear value function, and checkpoints for the TD(lambda) agent.
+"""Hand-built features, a linear value function, and TD checkpoints.
 
-Features
---------
-Converts a 32-square Checkers board into a fixed-length 1xn numeric vector
-``phi(board)``. Features are Black-relative (or paired Black/White counts) and
-normalized so piece counts, advancement, back-rank occupancy, center control,
-and a bias term sit on comparable scales.
-
-This vector is the only board encoding the linear model sees. Alpha-beta leaf
-evaluation and TD updates both call into this module. Side-to-move is not a
-feature: search receives ``player`` separately. Edit the feature list carefully
-and bump ``FEATURE_SCHEMA_ID`` when the layout changes so old checkpoints fail
-loudly instead of loading into the wrong shape.
-
-Value function
---------------
-``LinearValueFunction`` is ``V(board) = w * phi(board)``. It holds the weight
-vector ``w`` that learning updates and scores any board by extracting features
-and taking the dot product. ``evaluate`` is the callable passed into engine
-``alpha_beta`` as the leaf evaluator, so search and TD share the same
-Black-relative value convention. Random initialization seeds early self-play.
-Non-finite weights abort training so a diverged run fails loudly.
-
-Checkpoints
------------
-``save_checkpoint`` writes ``weights.npy`` plus a ``meta.json`` sidecar
-(episode, depth, alpha, lambda, gamma, seed, feature schema id, feature dim,
-weight norm). ``load_checkpoint`` rejects schema or dimension mismatches so an
-old checkpoint cannot silently pair with a changed feature vector. Used at
-training milestones and for frozen agents in later matches
-(milestone-vs-milestone or human-vs-bot). This format is TD-specific; other
-architectures keep their own checkpoint code on top of
-``rl_agents.shared.checkpoints``.
+Bump ``FEATURE_SCHEMA_ID`` when the feature layout changes, or an old
+checkpoint will load into the wrong shape.
 """
 
 from __future__ import annotations
@@ -56,12 +26,9 @@ from rl_agents.shared.checkpoints import (
 )
 
 # NOTE: MAKE SURE TO UPDATE THIS WHEN THE FEATURES CHANGE!!!
-"""FEATURE PARAMS"""
 FEATURE_SCHEMA_ID = "td_linear_v1"
 FEATURE_DIM = 11
-"""END FEATURE PARAMS"""
 
-"""BOARD CONSTANTS"""
 PIECE_CNT = 12.0  # per side white/black
 RANK_CNT = 8.0
 TOTAL_PIECES = 24.0
@@ -74,20 +41,12 @@ CENTER_SQUARES: tuple[int, ...] = tuple(
     for col in range(2, 6)
     if (sq := rc_to_square(row, col)) is not None
 )
-"""END BOARD CONSTANTS"""
 
 WEIGHTS_NAME = "weights.npy"
 
 
-"""FEATURES"""
-
-
 def feature_vector(board: list[int]) -> np.ndarray:
     """Return the normalized feature vector phi(board).
-
-    board: position as the engine's 32-int piece list.
-
-    Function computes entire set of features in a single pass.
 
     Man features exclude kings. Back-rank features count men and kings.
     White man advancement uses (7 - row) so larger values mean more advance
@@ -166,17 +125,11 @@ def feature_vector(board: list[int]) -> np.ndarray:
     return phi
 
 
-"""VALUE FUNCTION"""
-
-
 class LinearValueFunction:
     """Holds weights and evaluates boards for alpha-beta leaves."""
 
     def __init__(self, weights: np.ndarray) -> None:
-        """Store a weight vector.
-
-        weights: ``w`` with shape ``(FEATURE_DIM,)``. Stored as float64.
-        """
+        """Store a weight vector of shape ``(FEATURE_DIM,)``."""
         w = np.asarray(weights, dtype=np.float64)
         if w.shape != (FEATURE_DIM,):
             raise ValueError(f"weights must have shape ({FEATURE_DIM},)")
@@ -185,51 +138,32 @@ class LinearValueFunction:
 
     @classmethod
     def random(cls, rng: np.random.Generator, scale: float = 0.01) -> LinearValueFunction:
-        """Draw initial weights from a normal distribution centered at 0.
-
-        rng: NumPy generator. A seeded generator makes the draw repeatable.
-        scale: standard deviation of each weight. Must be non-negative.
-        """
+        """Draw initial weights from a normal distribution centered at 0."""
         if scale < 0:
             raise ValueError("scale must be non-negative")
         weights = rng.normal(loc=0.0, scale=scale, size=FEATURE_DIM)
         return cls(weights)
 
     def features(self, board: list[int]) -> np.ndarray:
-        """Return phi(board).
-
-        board: position as the engine's 32-int piece list.
-        """
+        """Return phi(board)."""
         return feature_vector(board)
 
     def value_from_phi(self, phi: np.ndarray) -> float:
-        """Return ``w * phi``.
-
-        phi: feature vector with shape ``(FEATURE_DIM,)``.
-        """
+        """Return ``w * phi``."""
         return float(self.w @ phi)
 
     def __call__(self, board: list[int]) -> float:
-        """Return V(board) = ``w * phi(board)``.
-
-        board: position as the engine's 32-int piece list.
-        """
+        """Return V(board) = ``w * phi(board)``."""
         return self.value_from_phi(feature_vector(board))
 
     def evaluate(self, board: list[int]) -> float:
-        """Alpha-beta leaf evaluator. Same value as ``__call__``.
-
-        board: position as the engine's 32-int piece list.
-        """
+        """Alpha-beta leaf evaluator. Same value as ``__call__``."""
         return self(board)
 
     def assert_finite(self) -> None:
         """Raise if any weight is NaN or infinite."""
         if not np.isfinite(self.w).all():
             raise RuntimeError("value weights are not finite")
-
-
-"""CHECKPOINTS"""
 
 
 def save_checkpoint(
@@ -243,17 +177,7 @@ def save_checkpoint(
     gamma: float,
     seed: int,
 ) -> Path:
-    """Write ``weights.npy`` and ``meta.json``. Returns the checkpoint directory.
-
-    directory: folder to create or overwrite.
-    value_func: linear value function whose weights are saved.
-    episode: training episode this snapshot belongs to.
-    depth: alpha-beta depth to restore with the agent.
-    alpha: TD step size, saved so learning can resume.
-    lambda_: eligibility-trace decay, saved with the checkpoint.
-    gamma: discount, saved with the checkpoint.
-    seed: RNG seed of the training run.
-    """
+    """Write ``weights.npy`` and ``meta.json``. Returns the checkpoint directory."""
     meta: dict[str, Any] = {
         "episode": episode,
         "depth": depth,
@@ -279,12 +203,7 @@ def save_checkpoint(
 def load_checkpoint(
     directory: Path | str,
 ) -> tuple[LinearValueFunction, dict[str, Any]]:
-    """Load weights and metadata. Raises if the checkpoint does not match this code.
-
-    directory: folder containing ``weights.npy`` and ``meta.json``.
-    Returns ``(LinearValueFunction, meta)``, where ``meta`` is the saved JSON object.
-    A missing file, a different feature schema, or a different feature length raises.
-    """
+    """Load weights and metadata. Raises if the feature schema does not match."""
     weights_path, meta = read_checkpoint(directory, weights_name=WEIGHTS_NAME)
     # prevent models from being loaded with the wrong feature schema...
     check_meta(meta, feature_schema_id=FEATURE_SCHEMA_ID, feature_dim=FEATURE_DIM)

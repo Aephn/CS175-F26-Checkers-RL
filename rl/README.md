@@ -5,16 +5,11 @@ Checkers RL agents. Uses the sibling `checkers` engine for rules and search.
 Layout:
 
 - `rl_agents/agent.py` - shared `Agent` / `LearningAgent` protocols for `play_game`
-- `rl_agents/shared/` - code shared by every architecture: checkpoint helpers
-  (atomic write, metadata validation), `BaseTrainConfig`, the `run_self_play`
-  loop, and a random-baseline `evaluate_vs_random`
-- `rl_agents/td/` - TD(lambda) architecture: `model.py` (features, linear value,
-  checkpoints), `learner.py`, `agent.py`, `train_config.py`, `train.py`
-- `rl_agents/dqn/` - afterstate DQN architecture:
-  `model.py` (encoding, network, checkpoints), `learner.py` (replay, targets),
-  `agent.py`, `train_config.py`, `train.py`
-- Future architectures get their own sibling package with the same shape and
-  build on `rl_agents/shared/`
+- `rl_agents/shared/` - checkpoint helpers, `BaseTrainConfig`, `run_self_play`,
+  and `evaluate_vs_random`
+- `rl_agents/td/` - TD(lambda): features, linear value, learner, agent, config,
+  training
+- `rl_agents/dqn/` - DQN: encoding, network, replay, agent, config, training
 
 ## Setup
 
@@ -38,7 +33,7 @@ td-lambda-train
 # or
 python -m rl_agents.td.train
 # or
-python examples/train_td.py
+python tools/train_td.py
 ```
 
 Checkpoints write under `checkpoints/td_lambda/` by default.

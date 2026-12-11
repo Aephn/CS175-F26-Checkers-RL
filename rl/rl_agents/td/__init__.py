@@ -1,11 +1,4 @@
-"""TD(lambda) Checkers agent architecture package.
-
-Groups everything specific to the linear TD(lambda) + alpha-beta agent:
-``model`` (board features, the weight vector, checkpoints), online TD updates,
-the playable agent, training config, and the self-play entry point. Import
-from here when you want the public TD API without reaching into individual
-modules.
-"""
+"""TD(lambda) agent: features, updates, training config, and self-play."""
 
 from rl_agents.td.agent import TDAgent
 from rl_agents.td.train_config import TrainConfig

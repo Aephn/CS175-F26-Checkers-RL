@@ -1,20 +1,7 @@
-"""Playable DQN agent for training and evaluation matches.
+"""DQN agent. Scores each legal afterstate and plays the best one.
 
-``DQNAgent`` implements the shared ``(board, player) -> move`` interface used
-by ``play_game``. It scores the afterstate of every legal move with the
-network and plays the best one (epsilon-greedy while learning).
-
-Live mode (a ``DQNLearner`` is attached) shares one instance for both seats
-during self-play. Each call to the agent is one ply, and every ply produces
-exactly one replay transition:
-
-* The candidate afterstates computed to choose move ``t + 1`` are also the
-  "opponent replies" needed to bootstrap the target of move ``t``, so each call
-  completes the previous ply's transition.
-* The last move of a game has no following call, so ``finish_episode`` closes
-  it with the terminal reward.
-
-Frozen mode (typical for checkpoints) is purely greedy and never learns.
+While learning, each call finishes the previous ply's transition.
+``finish_episode`` closes the last move with the game result.
 """
 
 from __future__ import annotations
@@ -47,14 +34,7 @@ class DQNAgent:
         epsilon: float = 0.0,
         rng: np.random.Generator | None = None,
     ) -> None:
-        """Build an agent that plays with ``net`` and optionally learns.
-
-        net: afterstate value network used to rank moves.
-        learner: attach to learn online and explore on the learner's schedule.
-            ``None`` gives a frozen agent that never records or updates.
-        epsilon: exploration rate for a frozen agent (ignored when learning).
-        rng: generator for exploration and tie-free random moves.
-        """
+        """Play with ``net``. Pass a ``learner`` to train; omit it to freeze."""
         if not 0.0 <= epsilon <= 1.0:
             raise ValueError("epsilon must be in [0, 1]")
         self.net = net
@@ -87,11 +67,7 @@ class DQNAgent:
         return cls(net, epsilon=epsilon, rng=rng)
 
     def __call__(self, board: list[int], player: int) -> Move:
-        """Return a move, recording the previous ply's transition when live.
-
-        board: position to move from, as the engine's 32-int piece list.
-        player: side to move. ``1`` is Black, ``-1`` is White.
-        """
+        """Return a move. A live agent stores the previous ply's transition first."""
         moves = legal_moves(board, player)
         if not moves:
             raise ValueError("cannot choose a move in a position with no legal moves")

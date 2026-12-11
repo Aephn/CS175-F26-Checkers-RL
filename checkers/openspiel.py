@@ -121,11 +121,10 @@ def _load_openspiel() -> tuple[Any, Any]:
 
 
 class OpenSpielAgent:
-    """Callable random or MCTS opponent backed by OpenSpiel checkers.
+    """Random or MCTS opponent backed by OpenSpiel checkers.
 
-    The adapter keeps an OpenSpiel state synchronized with boards received from
-    ``play_game``. Up to four unseen turns are accepted on first use so either
-    color works after an official three-move opening without changing the API.
+    On the first call, up to four unseen turns are applied so a three-move
+    opening still lines up.
     """
 
     def __init__(

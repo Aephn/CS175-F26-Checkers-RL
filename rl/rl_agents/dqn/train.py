@@ -1,16 +1,4 @@
-"""Self-play training driver for the DQN agent.
-
-Creates one shared live ``DQNAgent`` for both seats and hands it to the shared
-``run_self_play`` loop, which plays games from the initial board, closes each
-game's last transition with the result, and saves checkpoints at configured
-milestones plus the final episode. Gradient steps happen online inside the
-agent's per-ply calls (see ``DQNLearner.on_ply``).
-
-This is the orchestration layer: it wires config, network, learner, agent, and
-checkpoint I/O. It does not implement the encoding, target math, or move
-scoring itself. Also exposes a CLI entry point (``dqn-train`` /
-``python -m rl_agents.dqn.train``).
-"""
+"""Train a DQN agent with self-play. Also ``python -m rl_agents.dqn.train``."""
 
 from __future__ import annotations
 
@@ -28,11 +16,7 @@ from rl_agents.dqn.train_config import DQNConfig
 
 
 def train_self_play(config: DQNConfig | None = None) -> QNetwork:
-    """Run self-play and return the trained network.
-
-    config: hyperparameters for this run. ``None`` uses ``DQNConfig()``.
-    A checkpoint is written at each milestone and after the final episode.
-    """
+    """Run self-play and return the trained network."""
     cfg = config if config is not None else DQNConfig()
 
     torch.manual_seed(cfg.seed)

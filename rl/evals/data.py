@@ -14,7 +14,7 @@ Suites: ``self_play``, ``other_model`` (DQN or TD at the same episode count),
 ``random``, and ``engines`` (alpha-beta, OpenSpiel MCTS, Raven Checkers, plus any
 extra engines passed in).
 
-Run with the repo root and ``rl`` on ``PYTHONPATH`` (see examples/train_dqn.py).
+Run from the repo root with ``rl`` on ``PYTHONPATH`` (see ``tools/train_dqn.py``).
 """
 
 from __future__ import annotations
@@ -46,9 +46,7 @@ _EPISODE_RE = re.compile(r"^episode_(\d+)$")
 AgentFactory = Callable[[int], Agent]
 
 
-# ---------------------------------------------------------------------------
-# Checkpoint loading
-# ---------------------------------------------------------------------------
+# checkpoint loading
 
 
 def list_checkpoints(dir_path: Path | str) -> list[tuple[int, Path]]:
@@ -83,9 +81,7 @@ def load_agent(checkpoint: Path | str) -> Agent:
     raise FileNotFoundError(f"no weights.npy or model.pt in {checkpoint}")
 
 
-# ---------------------------------------------------------------------------
-# Single-game and per-suite statistics
-# ---------------------------------------------------------------------------
+# per-game stats
 
 
 @dataclass(frozen=True)
@@ -256,9 +252,7 @@ def run_match(
     return summarize(records)
 
 
-# ---------------------------------------------------------------------------
-# Suites
-# ---------------------------------------------------------------------------
+# suites
 
 
 def eval_self_play(
@@ -391,9 +385,7 @@ def eval_vs_engines(
     }
 
 
-# ---------------------------------------------------------------------------
-# Full evaluation
-# ---------------------------------------------------------------------------
+# full run
 
 
 def data_eval(

@@ -1,10 +1,4 @@
-"""Afterstate DQN Checkers agent architecture package.
-
-Groups everything specific to the DQN agent: ``model`` (side-to-move encoding,
-afterstate value network, checkpoints), ``learner`` (replay buffer, target
-network, Double-DQN targets), the playable agent, training config, and the
-self-play entry point. PyTorch comes from the shared ``rl`` package deps.
-"""
+"""DQN agent: encoding, replay, training config, and self-play."""
 
 from rl_agents.dqn.agent import DQNAgent
 from rl_agents.dqn.learner import DQNLearner

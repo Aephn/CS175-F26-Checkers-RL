@@ -1,25 +1,25 @@
-"""Example: train a TD(lambda) Checkers agent with self-play.
+"""Train a TD(lambda) agent with self-play.
 
-Run from the repository root:
-
-    pip install -e ./rl
-    export PYTHONPATH="$(pwd):$(pwd)/rl:${PYTHONPATH}"
-    python examples/train_td.py
-
-Edit TrainConfig (or the constants in rl_agents/td/config.py) to change
-episodes, depth, and other hyperparameters.
+Run from the repo root: ``python tools/train_td.py``
+Hyperparameters live in ``rl_agents/td/train_config.py``.
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[1]
+for _path in (_ROOT, _ROOT / "rl"):
+    _path_str = str(_path)
+    if _path_str not in sys.path:
+        sys.path.insert(0, _path_str)
 
 from rl_agents.td import TrainConfig, train_self_play
 
 
 def main() -> None:
-    # Short smoke run. For a full run, omit episode_cap / milestones overrides
-    # so config.py defaults apply (currently 12_000 episodes).
+    # 10k episodes, save every 500. Defaults are in train_config.py.
     config = TrainConfig(
         episode_cap=10000,
         milestones=[i * 500 for i in range(1, 20)],

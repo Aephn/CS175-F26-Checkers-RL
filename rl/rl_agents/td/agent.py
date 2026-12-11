@@ -1,14 +1,4 @@
-"""Playable TD(lambda) agent for training and evaluation matches.
-
-``TDAgent`` implements the shared ``(board, player) -> move`` interface used by
-``play_game``. In live mode it runs online TD updates between plies, then
-selects a move with engine alpha-beta whose leaf evaluator is the current
-linear value function. In frozen mode (typical for checkpoints) it only
-searches and never changes weights or eligibility traces.
-
-Use one shared live instance as both Black and White during self-play. Load
-separate frozen instances from checkpoints to pit milestones or play a human.
-"""
+"""TD(lambda) agent. Live mode updates between plies; frozen mode only searches."""
 
 from __future__ import annotations
 
@@ -42,19 +32,7 @@ class TDAgent:
         epsilon: float = 0.0,
         rng: np.random.Generator | None = None,
     ) -> None:
-        """Build an agent that searches with ``value_func`` and optionally learns.
-
-        value_func: linear value function. Search reads it; learning updates its weights.
-        depth: alpha-beta depth in plies. Must be a positive integer.
-        learning: run online TD updates when True. False searches and does not learn.
-        alpha: TD step size. Defaults to ``ALPHA`` in the training config.
-        lambda_: eligibility-trace decay. Defaults to ``LAMBDA_``.
-        gamma: discount on the next state's value. Defaults to ``GAMMA``.
-        epsilon: probability in [0, 1] of playing a uniformly random legal move
-            instead of the search move. ``0`` (default) is fully greedy, which is
-            what evaluation and frozen play should use.
-        rng: generator for exploration draws. ``None`` creates an unseeded one.
-        """
+        """Search with ``value_func``. Set ``learning=False`` to freeze the weights."""
         if type(depth) is not int or depth < 1:
             raise ValueError("depth must be a positive integer")
         if not 0.0 <= epsilon <= 1.0:
@@ -124,11 +102,7 @@ class TDAgent:
         )
 
     def __call__(self, board: list[int], player: int) -> Move:
-        """Return a move, learning from the previous ply first when live.
-
-        board: position to move from, as the engine's 32-int piece list.
-        player: side to move. ``1`` is Black, ``-1`` is White.
-        """
+        """Return a move. A live agent updates from the previous ply first."""
         if self.learning:
             if self._updater is None:
                 raise RuntimeError(
