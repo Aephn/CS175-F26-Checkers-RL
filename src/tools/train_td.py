@@ -1,6 +1,6 @@
 """Train a TD(lambda) agent with self-play.
 
-Run from the repo root: ``python tools/train_td.py``
+Run from the repo root: ``python src/tools/train_td.py``
 Hyperparameters live in ``rl_agents/td/train_config.py``.
 """
 

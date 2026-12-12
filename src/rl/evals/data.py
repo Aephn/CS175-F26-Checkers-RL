@@ -14,7 +14,7 @@ Suites: ``self_play``, ``other_model`` (DQN or TD at the same episode count),
 ``random``, and ``engines`` (alpha-beta, OpenSpiel MCTS, Raven Checkers, plus any
 extra engines passed in).
 
-Run from the repo root with ``rl`` on ``PYTHONPATH`` (see ``tools/train_dqn.py``).
+Run from the repo root with ``src`` and ``src/rl`` on ``PYTHONPATH`` (see ``src/tools/train_dqn.py``).
 """
 
 from __future__ import annotations

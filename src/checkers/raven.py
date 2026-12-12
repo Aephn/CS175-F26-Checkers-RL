@@ -24,7 +24,8 @@ class RavenProtocolError(RuntimeError):
 
 
 def _default_raven_path() -> Path:
-    return Path(__file__).resolve().parents[1] / "external" / "raven-checkers"
+    # This file lives in src/checkers/, so the repo root is parents[2].
+    return Path(__file__).resolve().parents[2] / "external" / "raven-checkers"
 
 
 def _resolve_raven_path(path: str | Path | None) -> Path:

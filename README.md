@@ -1,197 +1,107 @@
-# CS175 Checkers Engine
+# CS175 Checkers RL
 
-American checkers engine for self-play and evaluation: boards, legal moves,
-rules, the 156 official openings, alpha-beta, and a game loop.
+American checkers agents trained with TD(lambda) and DQN. Source code is in `src/`. Saved models are in `checkpoints/`, and the evaluation figures are in `artifacts/`. `external/raven-checkers/` is the pinned Raven engine.
 
-Learning code is in `rl/`. [ENGINE_CONTRACT.md](ENGINE_CONTRACT.md) lists the
-conventions those agents rely on.
-
-## Requirements
-
-- Python 3.10+
-- Installable Python deps via `pip install -e ./rl` (NumPy, PyTorch, Matplotlib, Pillow)
-- `ffmpeg` on `PATH` only if you record `.mp4` demos from the visual board
-
-Run commands from the repository root. To verify the engine:
+Run commands from the repository root:
 
 ```bash
-python3 -m unittest discover -v
+pip install -e ./src/rl
+
+# or if you have uv (which I recommend!) for faster pkg install:
+uv pip install -e ./src/rl
+
+export PYTHONPATH="$(pwd)/src:$(pwd)/src/rl:${PYTHONPATH}"
+
+python src/tools/train_td.py
+python src/tools/train_dqn.py
 ```
 
-## Quick start
+## Project
 
-```python
-import random
+- `ENGINE_CONTRACT.md` — Board, move, and search rules the learning code depends on.
+- `project.ipynb` — Notebook that shows how to train and displays the saved eval graphs.
+- `project.html` — HTML export of `project.ipynb` with those outputs.
+- `src/main.py` — Empty placeholder; training starts from `src/tools/`.
 
-from checkers.board import format_board, initial_board
-from checkers.game import play_game
-from checkers.moves import legal_moves
-from checkers.openings import random_opening
+## Checkers
 
+- `src/checkers/__init__.py` — American checkers engine package.
+- `src/checkers/board.py` — Board representation, coordinates, encoding, and ASCII display.
+- `src/checkers/evaluation.py` — Paired-opening evaluation for any two agents.
+- `src/checkers/game.py` — Game loop that plays two agents and records the result.
+- `src/checkers/moves.py` — Legal moves, forced multi-jumps, and applying a move.
+- `src/checkers/openings.py` — The 156 official three-move openings **(The "dataset" we use for evals)**
+- `src/checkers/openspiel.py` — Optional OpenSpiel random and MCTS opponents.
+- `src/checkers/raven.py` — Optional Raven alpha-beta opponent in a subprocess.
+- `src/checkers/rules.py` — Wins, repetition, the no-capture clock, and the ply cap.
+- `src/checkers/search.py` — Deterministic alpha-beta search and material evaluation.
+- `src/checkers/visualize.py` — SVG board snapshots and self-contained HTML replays.
 
-def first_legal(board, player):
-    return legal_moves(board, player)[0]
+## RL package
 
+- `src/rl/README.md` — How to install the RL package and start a training run.
+- `src/rl/TODO.md` — Scratch notes on evals, baselines, and reward ideas.
+- `src/rl/pyproject.toml` — Package name, dependencies, and the train console scripts.
 
-board = initial_board()
-print(format_board(board))
+## Shared agents
 
-opening = random_opening(random.Random(42))
-result = play_game(first_legal, first_legal, opening=opening)
-print(result["winner"], result["plies"])
-```
+- `src/rl/rl_agents/__init__.py` — Exports the shared agent type and the TD training entry points.
+- `src/rl/rl_agents/agent.py` — Callable agent interface used by the game loop.
+- `src/rl/rl_agents/shared/__init__.py` — Shared checkpoint helpers and the self-play loop.
+- `src/rl/rl_agents/shared/checkpoints.py` — Writes and loads `episode_<n>` checkpoint folders.
+- `src/rl/rl_agents/shared/self_play.py` — Self-play loop, shared training settings, and a random opponent.
 
-An agent is any callable with this interface:
+## DQN
 
-```python
-def agent(board: list[int], player: int) -> tuple[int, ...]:
-    return legal_moves(board, player)[0]
-```
+- `src/rl/rl_agents/dqn/__init__.py` — Exports the DQN network, agent, config, and trainer.
+- `src/rl/rl_agents/dqn/agent.py` — DQN agent that scores legal afterstates and plays the best one.
+- `src/rl/rl_agents/dqn/learner.py` — Replay buffer and DQN gradient updates.
+- `src/rl/rl_agents/dqn/model.py` — Board encoding, Q-network, and DQN checkpoint save/load.
+- `src/rl/rl_agents/dqn/train.py` — Self-play training loop for the DQN agent.
+- `src/rl/rl_agents/dqn/train_config.py` — Hyperparameters for a DQN self-play run.
 
-The engine passes agents an isolated board copy and rejects illegal returned
-moves. `player` is `+1` for Black and `-1` for White.
+## TD
 
-## RL integration
+- `src/rl/rl_agents/td/__init__.py` — Exports the TD(lambda) value function, agent, config, and trainer.
+- `src/rl/rl_agents/td/agent.py` — TD(lambda) agent that searches with a learned value function.
+- `src/rl/rl_agents/td/learner.py` — TD(lambda) eligibility-trace updates for the linear value function.
+- `src/rl/rl_agents/td/model.py` — Hand-built features, linear value function, and TD checkpoints.
+- `src/rl/rl_agents/td/train.py` — Self-play training loop for the TD(lambda) agent.
+- `src/rl/rl_agents/td/train_config.py` — Hyperparameters for a TD(lambda) self-play run.
 
-```python
-from checkers.board import encode
+## Evals
 
-player = 1  # Black to move
-state_vector = encode(board)  # np.int8, shape (32,)
-rl_state = (state_vector, player)
-```
-
-The player must remain part of the RL state because `encode` contains only the
-pieces. Search evaluators are Black-relative: positive values favor Black and
-negative values favor White.
-
-```python
-from checkers.search import alpha_beta, material_evaluate
-
-move = alpha_beta(board, player, depth=4, evaluate=material_evaluate)
-```
-
-## Public modules
-
-- `checkers.board`: initialization, coordinates, encoding, and ASCII display
-- `checkers.moves`: legal moves, full multi-jumps, captures, and move application
-- `checkers.rules`: wins, repetition, no-capture clock, and ply cap
-- `checkers.openings`: the official 156 three-move openings
-- `checkers.search`: deterministic alpha-beta and material evaluation
-- `checkers.game`: agent loop and complete game records
-- `checkers.visualize`: standalone SVG snapshots and interactive HTML replays
-- `checkers.evaluation`: paired-opening evaluation for any agent factories
-- `checkers.openspiel`: optional random and MCTS evaluation opponents
-- `checkers.raven`: optional Raven alpha-beta opponent in an isolated process
-
-`play_game` returns:
-
-```python
-{
-    "winner": 1,       # +1 Black, -1 White, 0 draw
-    "plies": 73,
-    "moves": [...],
-    "boards": [...],  # initial board, then one snapshot per move
-}
-```
+- `src/rl/evals/data.py` — Plays each checkpoint against the eval suites and writes stats.
+- `src/rl/evals/plot.py` — Turns those stats into win-rate and game-length graphs.
 
 ## Tests
 
-Run a specific area with:
+- `src/tests/__init__.py` — Test package for the checkers engine.
+- `src/tests/test_board.py` — Tests board coordinates, encoding, and the starting position.
+- `src/tests/test_evaluation.py` — Tests paired-opening evaluation of two agents.
+- `src/tests/test_game.py` — Tests the game loop, winners, and recorded moves.
+- `src/tests/test_moves.py` — Tests legal moves, forced captures, and applying a move.
+- `src/tests/test_openings.py` — Tests the three-move opening book.
+- `src/tests/test_openspiel.py` — Tests the optional OpenSpiel opponent adapter.
+- `src/tests/test_perft.py` — Checks move-generator counts at depths 1 through 4.
+- `src/tests/test_raven.py` — Tests the Raven subprocess adapter.
+- `src/tests/test_rules.py` — Tests wins, repetition, the no-capture clock, and the ply cap.
+- `src/tests/test_search.py` — Tests alpha-beta search and material evaluation.
+- `src/tests/test_visualize.py` — Tests SVG snapshots and HTML game replays.
+- `src/rl/tests/test_dqn.py` — Unit tests for DQN encoding, replay, targets, and training.
+- `src/rl/tests/test_shared.py` — Tests for checkpoints and the shared self-play loop.
+- `src/rl/tests/test_td_lambda.py` — Unit tests for TD(lambda) features, updates, and checkpoints.
 
-```bash
-python3 -m unittest tests.test_moves -v
-python3 -m unittest tests.test_rules -v
-python3 -m unittest tests.test_search -v
-python3 -m unittest tests.test_game -v
-python3 -m unittest tests.test_perft -v
-python3 -m unittest tests.test_visualize -v
-python3 -m unittest tests.test_evaluation -v
-python3 -m unittest tests.test_raven -v
-```
+## Tools
 
-Start-position perft regression counts are `7`, `49`, `302`, and `1469` for
-depths 1 through 4.
-
-The optional Phase 3.5 comparison requires the development-only `open_spiel`
-package and does not affect runtime dependencies:
-
-```bash
-python3 tools/crosscheck_openspiel.py --games 100 --seed 0
-```
-
-Evaluate the built-in alpha-beta baseline against OpenSpiel. Each selected
-opening is played twice with colors swapped:
-
-```bash
-python3 -m pip install open_spiel
-python3 tools/evaluate_openspiel.py --bot mcts --simulations 500 \
-  --openings 156 --json artifacts/openspiel-results.json
-```
-
-RL code can pass a fresh candidate agent for each game to
-`checkers.evaluation.paired_opening_gauntlet`; this keeps evaluation state out
-of the normal `play_game` contract. OpenSpiel declares a draw after 40
-captureless plies, while this engine uses 80; those early external draws are
-reported separately as `adjudicated_draws` in the summary.
-
-```python
-from checkers.evaluation import paired_opening_gauntlet
-from checkers.openings import OPENINGS
-from checkers.openspiel import OpenSpielAgent
-
-summary = paired_opening_gauntlet(
-    lambda game_index: make_rl_agent(),
-    lambda game_index: OpenSpielAgent("mcts", seed=game_index),
-    OPENINGS,
-)
-```
-
-### Raven opponent
-
-Raven is pinned as a Git submodule. Initialize it, then cross-check its rules:
-
-```bash
-git submodule update --init --recursive
-python3 tools/crosscheck_raven.py --games 100 --seed 0
-```
-
-New clones can use `git clone --recurse-submodules ...` instead. Set
-`RAVEN_CHECKERS_PATH` only to override the pinned checkout.
-
-Run a paired-opening evaluation against Raven's headless alpha-beta search:
-
-```bash
-python3 tools/evaluate_raven.py --raven-depth 4 --openings 156 \
-  --json artifacts/raven-results.json
-```
-
-Raven runs in a persistent subprocess and returns only move paths. This engine
-still validates every move and remains responsible for all terminal rules.
-
-The checked-in depth-2 reference run covers all 156 openings with colors
-swapped (`312` games, seed `0`). The material alpha-beta baseline scored `26.4%`
-against Raven: `2` wins, `161` draws, and `149` losses. Its machine-readable
-summary is in `artifacts/raven-baseline-depth2.json`.
-
-## Play and record a demo
-
-Play in the terminal as Black against depth-2 search:
-
-```bash
-python3 tools/demo_board.py --black human --white search --depth 2
-```
-
-Generate a deterministic, headless engine-vs-engine replay plus an SVG slide
-snapshot:
-
-```bash
-python3 tools/demo_board.py --opening random --seed 7 \
-  --record artifacts/checkers-demo.html \
-  --snapshot artifacts/checkers-final.svg
-```
-
-The HTML file is self-contained and supports play/pause, stepping, scrubbing,
-speeds from 0.5× to 5×, board flipping, and `?autoplay=1` for recording a
-presentation.
-
+- `src/tools/crosscheck_openspiel.py` — Compares this engine's legal moves with OpenSpiel.
+- `src/tools/crosscheck_raven.py` — Compares reachable moves with a Raven checkout.
+- `src/tools/demo_board.py` — Plays in the terminal or writes an HTML replay.
+- `src/tools/evaluate_openspiel.py` — Scores alpha-beta against an OpenSpiel opponent.
+- `src/tools/evaluate_raven.py` — Scores alpha-beta against Raven's alpha-beta search.
+- `src/tools/play_agent_vs_agent.py` — Plays two saved TD or DQN checkpoints against each other.
+- `src/tools/raven_worker.py` — JSON bridge that runs Raven in a separate process.
+- `src/tools/train_dqn.py` — Trains a DQN agent with self-play and writes checkpoints.
+- `src/tools/train_td.py` — Trains a TD(lambda) agent with self-play and writes checkpoints.
+- `src/tools/train_td_vs_raven.py` — Trains TD(lambda) against Raven, switching colors each episode.
+- `src/tools/visual_board.py` — Tkinter board for clicking through a game.

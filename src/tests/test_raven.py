@@ -11,7 +11,8 @@ from checkers.moves import legal_moves
 from checkers.openings import OPENINGS
 from checkers.raven import RavenAgent, RavenProtocolError, RavenUnavailableError
 
-DEFAULT_RAVEN_PATH = Path(__file__).resolve().parents[1] / "external" / "raven-checkers"
+# This file lives in src/tests/, so the repo root is parents[2].
+DEFAULT_RAVEN_PATH = Path(__file__).resolve().parents[2] / "external" / "raven-checkers"
 RAVEN_PATH = os.environ.get("RAVEN_CHECKERS_PATH")
 if RAVEN_PATH is None and (DEFAULT_RAVEN_PATH / "game" / "checkers.py").is_file():
     RAVEN_PATH = str(DEFAULT_RAVEN_PATH)

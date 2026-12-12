@@ -16,15 +16,15 @@ Layout:
 From the repository root:
 
 ```bash
-pip install -e ./rl
+pip install -e ./src/rl
 
 # or if you have uv, for faster install:
-uv pip install -e ./rl
+uv pip install -e ./src/rl
 
-export PYTHONPATH="$(pwd):$(pwd)/rl:${PYTHONPATH}"
+export PYTHONPATH="$(pwd)/src:$(pwd)/src/rl:${PYTHONPATH}"
 ```
 
-`checkers` is imported from the repository root. Keep the repo root on `PYTHONPATH`.
+`checkers` is imported from `src/`. Keep `src` and `src/rl` on `PYTHONPATH`.
 
 ## Train TD(lambda)
 
@@ -33,7 +33,7 @@ td-lambda-train
 # or
 python -m rl_agents.td.train
 # or
-python tools/train_td.py
+python src/tools/train_td.py
 ```
 
 Checkpoints write under `checkpoints/td_lambda/` by default.

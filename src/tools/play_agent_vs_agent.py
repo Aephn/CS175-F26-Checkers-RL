@@ -5,7 +5,7 @@ The checkpoint folder decides the type (``weights.npy`` or ``model.pt``).
 
 Run from the repo root:
 
-    python tools/play_agent_vs_agent.py \\
+    python src/tools/play_agent_vs_agent.py \\
         --black checkpoints/td_lambda_demo/episode_50 \\
         --white checkpoints/dqn_demo/episode_100
 """

@@ -2,8 +2,8 @@
 
 Run from the repo root after ``git submodule update --init --recursive``:
 
-    python tools/train_td_vs_raven.py
-    python tools/train_td_vs_raven.py --from-scratch
+    python src/tools/train_td_vs_raven.py
+    python src/tools/train_td_vs_raven.py --from-scratch
 """
 
 from __future__ import annotations

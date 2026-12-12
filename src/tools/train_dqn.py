@@ -1,6 +1,6 @@
 """Train a DQN agent with self-play.
 
-Run from the repo root: ``python tools/train_dqn.py``
+Run from the repo root: ``python src/tools/train_dqn.py``
 Hyperparameters live in ``rl_agents/dqn/train_config.py``.
 """
 

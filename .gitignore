@@ -3,8 +3,12 @@
 
 #!! ERROR: mac is undefined. Use list command to see defined gitignore types !!#
 
-/examples/
 .DS_Store
+/examples/
+/src/examples/
+
+# ignore this so we dont contrib the report and leak student ids
+IndividualContribution_*
 
 ### Python ###
 # Byte-compiled / optimized / DLL files
